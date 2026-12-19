@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141517" media="(prefers-color-scheme: dark)">
+<script>try{if(localStorage.getItem("whyOff")==="1")document.documentElement.classList.add("why-off")}catch(e){}</script>
+<title>Topic 3A: Three-Phase Systems, Definitions</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<link rel="stylesheet" href="../assets/site.css">
+<script defer src="../assets/site.js"></script>
+</head>
+<body data-root="../" data-topic="topic3a" data-page="index.html">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="mk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker>
+  <marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--pos)"/></marker>
+  <marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--neg)"/></marker>
+  <marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--good)"/></marker>
+  <marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+</defs></svg>
+<div class="wrap">
+
+<header>
+  <p>KCL · EE2 2026/27 · Topic 3A</p>
+  <h1>Topic 3A: Three-Phase Systems, Definitions</h1>
+  <p>Lecture explained from zero, then every tutorial question solved.</p>
+</header>
+<div class="tabs">
+  <a href="./" class="on">Lecture &amp; tutorial</a>
+  <a href="practice.html">Practice problems</a>
+  <a href="quiz.html">Quiz (MCQ)</a>
+</div>
+
+<nav>
+  <a href="#big">Big picture</a>
+  <a href="#why3">Why three-phase</a>
+  <a href="#gen">Three voltages</a>
+  <a href="#wye">Wye: 6 → 4 → 3 wires</a>
+  <a href="#unbal">Unbalanced</a>
+  <a href="#notation">LN vs LL</a>
+  <a href="#root3">√3 and 30°</a>
+  <a href="#play">Phasor playground</a>
+  <a href="#delta">Delta</a>
+  <a href="#compare">Y vs Δ</a>
+  <a href="#calc">Load calculator</a>
+  <a href="#transform">Δ ↔ Y</a>
+  <a href="#simulink">Simulink names</a>
+  <a href="#examples">Lecture examples</a>
+  <a href="#tut">Tutorial solutions</a>
+  <a href="#cheat">Cheat sheet</a>
+  <a href="practice.html" style="background:var(--accent);color:#fff;border-color:var(--accent)">Practice ↻</a>
+  <a href="quiz.html" style="background:var(--good);color:#fff;border-color:var(--good)">Quiz ✓</a>
+</nav>
+
+<!-- ================= BIG PICTURE ================= -->
+<h2 id="big">0. The whole lecture in 5 sentences</h2>
+<div class="big">
+<ol>
+  <li><b>A three-phase source is three AC voltages of the same size, 120° apart</b> (\(V_a=V\angle0^\circ\), \(V_b=V\angle{-}120^\circ\), \(V_c=V\angle+120^\circ\)). At every instant they add up to zero.</li>
+  <li><b>Because they sum to zero, the return wires can be shared and then dropped</b>: six wires become four (a <b>wye</b> with a neutral) and, for a balanced load, three (the neutral carries no current).</li>
+  <li><b>Two kinds of voltage:</b> line-to-neutral (the "phase" voltage, \(V_{LN}\)) and line-to-line (the "line" voltage, \(V_{LL}\)). \(V_{LL}=\sqrt3\,V_{LN}\) and each line voltage leads its phase voltage by 30°. A "400 V supply" always means \(V_{LL}\).</li>
+  <li><b>Two ways to connect a load:</b> <b>wye (Y)</b>, each impedance sees \(V_{LN}\) and carries the line current; <b>delta (Δ)</b>, each impedance sees \(V_{LL}\) and carries \(I_L/\sqrt3\).</li>
+  <li><b>Δ and Y are interchangeable</b> with the Δ↔Y transformation. For a balanced load it is just \(Z_\Delta=3Z_Y\), which is what lets Topic 3B solve every balanced circuit with one single-phase diagram.</li>
+</ol>
+</div>
+
+<!-- ================= WHY THREE-PHASE ================= -->
+<h2 id="why3">1. Why the grid uses three phases</h2>
+<svg viewBox="0 0 760 150" aria-label="power system chain: generation, step-up to 400/275 kV transmission, 132 and 33 kV distribution, 11 kV, 240 V homes">
+  <g fill="var(--tint)" stroke="var(--ink)" stroke-width="1.5">
+    <rect x="8" y="50" width="100" height="50" rx="6"/><rect x="200" y="50" width="120" height="50" rx="6"/>
+    <rect x="410" y="50" width="130" height="50" rx="6"/><rect x="640" y="50" width="112" height="50" rx="6"/>
+  </g>
+  <text x="58" y="72" text-anchor="middle">Generation</text><text x="58" y="90" text-anchor="middle" style="font-size:12px">~20 kV</text>
+  <text x="260" y="72" text-anchor="middle">Transmission</text><text x="260" y="90" text-anchor="middle" style="font-size:12px">400 / 275 kV</text>
+  <text x="475" y="72" text-anchor="middle">Distribution</text><text x="475" y="90" text-anchor="middle" style="font-size:12px">132 / 33 / 11 kV</text>
+  <text x="696" y="72" text-anchor="middle">Homes</text><text x="696" y="90" text-anchor="middle" style="font-size:12px">240 V (1-phase)</text>
+  <g stroke="var(--pos)" stroke-width="2.5"><line x1="108" y1="68" x2="200" y2="68"/><line x1="320" y1="68" x2="410" y2="68"/><line x1="540" y1="68" x2="640" y2="68"/></g>
+  <g stroke="var(--neg)" stroke-width="2.5"><line x1="108" y1="75" x2="200" y2="75"/><line x1="320" y1="75" x2="410" y2="75"/><line x1="540" y1="75" x2="640" y2="75"/></g>
+  <g stroke="var(--good)" stroke-width="2.5"><line x1="108" y1="82" x2="200" y2="82"/><line x1="320" y1="82" x2="410" y2="82"/><line x1="540" y1="82" x2="640" y2="82"/></g>
+  <text x="380" y="130" text-anchor="middle" class="small" style="font-size:12px;fill:var(--muted)">three conductors all the way: big power is always three-phase; a house gets one phase plus neutral</text>
+</svg>
+<p>Homes take <b>single-phase</b> power: low voltage, low power. Anything big (generators, transmission, factories, large motors) is <b>three-phase</b>. The lecture (slide 6) gives three reasons single-phase is not good enough for bulk power:</p>
+<ul>
+  <li><b>Power pulsates</b> at twice the supply frequency. With \(v=\sqrt2V\sin\omega t\) and \(i=\sqrt2I\sin\omega t\), \(p=vi=VI(1-\cos2\omega t)\): it drops to zero 100 times a second (at 50 Hz). A generator feeding that load feels a shaking torque.</li>
+  <li><b>Efficiency is low</b>, because every circuit needs its own return wire that carries the full current.</li>
+  <li><b>Single-phase induction motors are not self-starting</b> (they need extra tricks; Topic 6 shows that three phases make a rotating field for free).</li>
+</ul>
+<div class="grid2">
+<svg id="wPulse" viewBox="0 0 330 170" aria-label="single-phase power pulsates between zero and 2P while three-phase total power is flat"></svg>
+<div>
+<p><b>One phase vs three.</b> The shaded curve is the power of one phase: it swings between 0 and twice its average. Add the other two phases (each 120° later) and the swings cancel exactly: the <b>total is flat</b>. Slide 9 shows a two-phase machine doing the same trick with two waves 90° apart; three-phase is the standard because it also saves wire (next sections).</p>
+<p class="small">This is proved properly in Topic 3B, section 1.</p>
+</div>
+</div>
+
+<!-- ================= GENERATOR ================= -->
+<h2 id="gen">2. Making three voltages 120° apart</h2>
+<div class="grid2">
+<svg viewBox="0 0 240 230" aria-label="three-phase generator cross section with coils a-1, b-2, c-3 spaced 120 degrees around the stator">
+  <circle cx="110" cy="110" r="95" fill="var(--tint)" stroke="var(--ink)" stroke-width="2"/>
+  <circle cx="110" cy="110" r="68" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>
+  <rect x="96" y="58" width="28" height="104" rx="6" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+  <text x="110" y="80" text-anchor="middle" style="font-weight:700">S</text><text x="110" y="152" text-anchor="middle" style="font-weight:700">N</text>
+  <path d="M100,110 a10,10 0 1 1 20,0" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#mk)"/>
+  <g style="font-weight:700">
+    <circle cx="110" cy="30" r="7" fill="var(--pa)"/><text x="110" y="16" text-anchor="middle" style="fill:var(--pa)">a</text>
+    <circle cx="110" cy="190" r="7" fill="none" stroke="var(--pa)" stroke-width="2"/><text x="110" y="216" text-anchor="middle" style="fill:var(--pa)">1</text>
+    <circle cx="179.3" cy="150" r="7" fill="var(--pb)"/><text x="196" y="160" style="fill:var(--pb)">b</text>
+    <circle cx="40.7" cy="70" r="7" fill="none" stroke="var(--pb)" stroke-width="2"/><text x="18" y="66" style="fill:var(--pb)">2</text>
+    <circle cx="40.7" cy="150" r="7" fill="var(--pc)"/><text x="16" y="164" style="fill:var(--pc)">c</text>
+    <circle cx="179.3" cy="70" r="7" fill="none" stroke="var(--pc)" stroke-width="2"/><text x="194" y="66" style="fill:var(--pc)">3</text>
+  </g>
+</svg>
+<div>
+<p>A rotor magnet spins inside a stator that carries <b>three identical coils</b>: a–1, b–2 and c–3, placed <b>120° apart</b> (slide 10). Each coil gets the same sinusoidal emf (Faraday, Topic 2), but the magnet's pole sweeps past coil a first, then b one third of a turn later, then c. So the three voltages are equal in size and shifted by a third of a cycle, 120°:</p>
+</div>
+</div>
+\[ v_a=V_m\sin\omega t,\qquad v_b=V_m\sin(\omega t-120^\circ),\qquad v_c=V_m\sin(\omega t-240^\circ)=V_m\sin(\omega t+120^\circ) \]
+<p class="small">Wildi calls these \(E_a,E_b,E_c\) (emfs at the generator); Dr Ainslie uses V. Same thing.</p>
+<svg id="w3" viewBox="0 0 640 190" aria-label="three sine waves va vb vc 120 degrees apart, and their sum which is zero"></svg>
+<div class="grid2">
+<div>
+<p><b>As phasors</b> (rms magnitude \(V\), phase a as the reference):</p>
+\[ \mathbf V_a=V\angle0^\circ,\qquad \mathbf V_b=V\angle{-}120^\circ,\qquad \mathbf V_c=V\angle+120^\circ \]
+<p>In exponential form (the slides' notation): \(\mathbf V_b=Ve^{-j2\pi/3}\) and \(\mathbf V_c=Ve^{-j4\pi/3}=Ve^{+j2\pi/3}\). Lagging by 240° and leading by 120° are the <b>same</b> point on the circle, so both forms are correct.</p>
+<div class="big"><b>The key fact:</b> \(\;v_a+v_b+v_c=0\) at every instant, and \(\mathbf V_a+\mathbf V_b+\mathbf V_c=0\). Three equal arrows 120° apart close into a triangle.</div>
+</div>
+<svg viewBox="0 0 240 220" aria-label="phasor star: Va along positive real axis, Vb at minus 120 degrees, Vc at plus 120 degrees">
+  <line x1="120" y1="110" x2="215" y2="110" stroke="var(--pa)" stroke-width="3" marker-end="url(#mb)"/>
+  <line x1="120" y1="110" x2="72.5" y2="192.3" stroke="var(--pb)" stroke-width="3" marker-end="url(#mr)"/>
+  <line x1="120" y1="110" x2="72.5" y2="27.7" stroke="var(--pc)" stroke-width="3" marker-end="url(#mg)"/>
+  <circle cx="120" cy="110" r="3.5" fill="var(--ink)"/>
+  <text x="200" y="100" style="fill:var(--pa);font-weight:700">Va</text>
+  <text x="40" y="200" style="fill:var(--pb);font-weight:700">Vb</text>
+  <text x="40" y="30" style="fill:var(--pc);font-weight:700">Vc</text>
+  <path d="M150,110 A30,30 0 0 1 105,136" fill="none" stroke="var(--muted)"/><text x="140" y="150" style="font-size:12px">120°</text>
+  <path d="M150,110 A30,30 0 0 0 105,84" fill="none" stroke="var(--muted)"/><text x="140" y="80" style="font-size:12px">120°</text>
+  <text x="120" y="215" text-anchor="middle" style="font-size:12px;fill:var(--muted)">phasors rotate anticlockwise: a, then b, then c</text>
+</svg>
+</div>
+<div class="trap"><b>Phase sequence a-b-c:</b> b <b>lags</b> a by 120°, c lags b by 120°. In the time plot, b peaks a third of a period <i>after</i> a. This "positive sequence" is assumed in every problem in this module.</div>
+
+<!-- ================= WYE ================= -->
+<h2 id="wye">3. From six wires to four to three: the wye connection</h2>
+<svg viewBox="0 0 760 210" aria-label="left: three independent circuits need six wires. right: sharing the returns gives a wye with a neutral that carries Ia+Ib+Ic, which is zero for a balanced load">
+  <!-- six wires -->
+  <g fill="none" stroke="var(--ink)" stroke-width="1.5">
+    <path d="M40,22 V12 H262 V22 M262,48 V58 H40 V48"/>
+    <path d="M40,82 V72 H262 V82 M262,108 V118 H40 V108"/>
+    <path d="M40,142 V132 H262 V142 M262,168 V178 H40 V168"/>
+  </g>
+  <g fill="var(--card)" stroke-width="2"><circle cx="40" cy="35" r="13" stroke="var(--pa)"/><circle cx="40" cy="95" r="13" stroke="var(--pb)"/><circle cx="40" cy="155" r="13" stroke="var(--pc)"/>
+  <rect x="254" y="22" width="16" height="26" stroke="var(--ink)"/><rect x="254" y="82" width="16" height="26" stroke="var(--ink)"/><rect x="254" y="142" width="16" height="26" stroke="var(--ink)"/></g>
+  <text x="33" y="40">~</text><text x="33" y="100">~</text><text x="33" y="160">~</text>
+  <g style="font-size:12px"><text x="278" y="40">R</text><text x="278" y="100">R</text><text x="278" y="160">R</text>
+  <text x="140" y="8" style="fill:var(--pa)">Ia →</text><text x="140" y="70" style="fill:var(--pb)">Ib →</text><text x="140" y="130" style="fill:var(--pc)">Ic →</text>
+  <text x="140" y="54" style="fill:var(--pa)">← Ia</text><text x="140" y="114" style="fill:var(--pb)">← Ib</text><text x="140" y="174" style="fill:var(--pc)">← Ic</text></g>
+  <text x="150" y="203" text-anchor="middle" style="font-weight:700">6 conductors (slide 12)</text>
+  <!-- wye -->
+  <g fill="none" stroke="var(--ink)" stroke-width="1.5">
+    <path d="M420,30 V150 M420,30 H700 M420,90 H700 M420,150 H700 M700,30 V150"/>
+  </g>
+  <path d="M420,150 V180 H700 V150" fill="none" stroke="var(--good)" stroke-width="2" stroke-dasharray="6 4"/>
+  <g fill="var(--card)" stroke-width="2"><circle cx="470" cy="30" r="13" stroke="var(--pa)"/><circle cx="470" cy="90" r="13" stroke="var(--pb)"/><circle cx="470" cy="150" r="13" stroke="var(--pc)"/>
+  <rect x="620" y="22" width="34" height="16" stroke="var(--ink)"/><rect x="620" y="82" width="34" height="16" stroke="var(--ink)"/><rect x="620" y="142" width="34" height="16" stroke="var(--ink)"/></g>
+  <text x="463" y="35">~</text><text x="463" y="95">~</text><text x="463" y="155">~</text>
+  <circle cx="420" cy="90" r="4" fill="var(--ink)"/><circle cx="700" cy="90" r="4" fill="var(--ink)"/>
+  <text x="400" y="95" style="font-weight:700">N</text><text x="708" y="95" style="font-weight:700">n</text>
+  <g style="font-size:12px"><text x="455" y="12" style="fill:var(--pa)">Va</text><text x="455" y="72" style="fill:var(--pb)">Vb</text><text x="455" y="132" style="fill:var(--pc)">Vc</text>
+  <text x="550" y="24" style="fill:var(--pa)">Ia →</text><text x="550" y="84" style="fill:var(--pb)">Ib →</text><text x="550" y="144" style="fill:var(--pc)">Ic →</text>
+  <text x="632" y="16">R</text><text x="520" y="196" style="fill:var(--good)">neutral: Ia + Ib + Ic = 0 → remove it</text></g>
+  <text x="560" y="210" text-anchor="middle" style="font-weight:700"> </text>
+</svg>
+<ol class="steps">
+<li><b>Six wires.</b> Connect a resistor R across each coil separately (slide 12). Each loop is an ordinary single-phase circuit: \(\mathbf I_a=\mathbf V_a/R\), \(\mathbf I_b=\mathbf V_b/R\), \(\mathbf I_c=\mathbf V_c/R\). Same size, 120° apart.</li>
+<li><b>Four wires.</b> The three return wires carry \(\mathbf I_a,\mathbf I_b,\mathbf I_c\) back. Merge them into one common wire, the <b>neutral</b>. It carries \(\mathbf I_a+\mathbf I_b+\mathbf I_c\). This is the <b>wye (or star)</b> connection (slide 15). N is the source star point, n the load star point.</li>
+<li><b>Three wires.</b> For a balanced load the three currents are equal and 120° apart, so like the voltages they <b>sum to zero</b>. The neutral carries nothing, so remove it (slide 16). N and n stay at the same potential; call it 0 V.</li>
+</ol>
+<div class="big">
+In a wye each load impedance is connected between a line and the neutral point, so
+\[ \mathbf I_a=\frac{\mathbf V_a}{\mathbf Z_a},\quad \mathbf I_b=\frac{\mathbf V_b}{\mathbf Z_b},\quad \mathbf I_c=\frac{\mathbf V_c}{\mathbf Z_c},\qquad \mathbf I_n=\mathbf I_a+\mathbf I_b+\mathbf I_c=0\ \text{(balanced)} \]
+The current in each load branch <b>is</b> the line current: in a wye, "phase current" and "line current" are the same thing (slide 14).
+</div>
+<p class="small">The wires are called lines, or phases (the slides use both). Fewer wires for the same power is the first advantage of three-phase; constant power is the second (Topic 3B).</p>
+
+<!-- ================= UNBALANCED ================= -->
+<h2 id="unbal">4. What "balanced" means (and why we only study balanced)</h2>
+<div class="grid2">
+<div class="card" style="margin:0">
+<b>Balanced system</b>
+<ul style="margin:.3em 0 0">
+<li>Three source voltages of <b>equal magnitude</b></li>
+<li>Exactly <b>120°</b> apart</li>
+<li>Three <b>identical</b> load impedances</li>
+</ul>
+<p class="small" style="margin:.4em 0 0">→ currents equal and 120° apart, neutral current zero, every phase is a copy of phase a rotated by ±120°.</p>
+</div>
+<div class="card" style="margin:0">
+<b>Unbalanced system</b> (slide 17)
+<ul style="margin:.3em 0 0">
+<li>Unequal amplitudes, or shifts that are not 120°</li>
+<li>Different loads on the three phases</li>
+</ul>
+<p class="small" style="margin:.4em 0 0">→ currents no longer sum to zero, a current flows in the neutral and a voltage appears between N and n. Real systems are always a little unbalanced, but that's a Year 3 topic.</p>
+</div>
+</div>
+<div class="trap"><b>In this module every system is balanced.</b> That is what allows the "solve one phase, copy it three times" approach in Topic 3B, and why a neutral wire never changes the answer (Tutorial 3-10).</div>
+
+<!-- ================= NOTATION ================= -->
+<h2 id="notation">5. Two kinds of voltage: line-to-neutral and line-to-line</h2>
+<div class="grid2">
+<svg viewBox="0 0 330 250" aria-label="source and load joined by three lines; red arrows show line-to-neutral voltages from the neutral to each line, green arrows show line-to-line voltages between pairs of lines">
+  <rect x="10" y="40" width="40" height="150" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="30" y="120" text-anchor="middle" transform="rotate(-90 30 120)" style="fill:var(--accent)">Source</text>
+  <rect x="280" y="40" width="40" height="150" fill="none" stroke="var(--accent)" stroke-width="2"/><text x="300" y="120" text-anchor="middle" transform="rotate(-90 300 120)" style="fill:var(--accent)">Load</text>
+  <g stroke="var(--ink)" stroke-width="1.5"><line x1="50" y1="60" x2="280" y2="60"/><line x1="50" y1="115" x2="280" y2="115"/><line x1="50" y1="170" x2="280" y2="170"/><line x1="60" y1="225" x2="140" y2="225"/></g>
+  <text x="262" y="55" style="font-size:12px">a</text><text x="262" y="110" style="font-size:12px">b</text><text x="262" y="165" style="font-size:12px">c</text><text x="146" y="229" style="font-size:12px">N</text>
+  <g stroke="var(--pos)" stroke-width="2"><line x1="75" y1="225" x2="75" y2="62" marker-end="url(#mr)"/><line x1="95" y1="225" x2="95" y2="117" marker-end="url(#mr)"/><line x1="115" y1="225" x2="115" y2="172" marker-end="url(#mr)"/></g>
+  <text x="58" y="85" style="fill:var(--pos);font-size:12px">Va</text><text x="98" y="140" style="fill:var(--pos);font-size:12px">Vb</text><text x="118" y="195" style="fill:var(--pos);font-size:12px">Vc</text>
+  <g stroke="var(--good)" stroke-width="2"><line x1="170" y1="115" x2="170" y2="62" marker-end="url(#mg)"/><line x1="200" y1="170" x2="200" y2="117" marker-end="url(#mg)"/><line x1="235" y1="60" x2="235" y2="168" marker-end="url(#mg)"/></g>
+  <text x="174" y="92" style="fill:var(--good);font-size:12px">Vab</text><text x="204" y="148" style="fill:var(--good);font-size:12px">Vbc</text><text x="240" y="95" style="fill:var(--good);font-size:12px">Vca</text>
+  <text x="90" y="20" style="fill:var(--good);font-size:12px">line-to-line = "line"</text><text x="160" y="245" style="fill:var(--pos);font-size:12px">line-to-neutral = "phase"</text>
+</svg>
+<div>
+<ul>
+<li><b>Line-to-neutral</b> (or <b>phase</b>) voltages \(\mathbf V_a,\mathbf V_b,\mathbf V_c\): from the neutral to each line. Also written \(\mathbf V_{an},\mathbf V_{bn},\mathbf V_{cn}\) to stress the neutral. Magnitude \(V_{LN}\).</li>
+<li><b>Line-to-line</b> (or just <b>line</b>) voltages \(\mathbf V_{ab},\mathbf V_{bc},\mathbf V_{ca}\): between two lines. Magnitude \(V_{LL}\).</li>
+<li>Read the subscripts as "from the second letter up to the first": \(\mathbf V_{ab}=\mathbf V_a-\mathbf V_b\) (potential of a measured relative to b).</li>
+</ul>
+\[ \mathbf V_{ab}=\mathbf V_a-\mathbf V_b,\qquad \mathbf V_{bc}=\mathbf V_b-\mathbf V_c,\qquad \mathbf V_{ca}=\mathbf V_c-\mathbf V_a \]
+<div class="trap" style="margin-bottom:0"><b>Ratings use the line-to-line rms voltage.</b> "A 400 V three-phase supply" means \(V_{LL}=400\) V, so \(V_{LN}=231\) V. Read every given voltage and ask: line or phase?</div>
+</div>
+</div>
+
+<!-- ================= ROOT 3 ================= -->
+<h2 id="root3">6. Where √3 and 30° come from</h2>
+<div class="grid2">
+<svg viewBox="0 0 300 240" aria-label="phasor diagram: blue star of phase voltages, black triangle of line voltages joining their tips">
+  <g stroke-width="2.5">
+    <line x1="150" y1="130" x2="240" y2="130" stroke="var(--pa)" marker-end="url(#mb)"/>
+    <line x1="150" y1="130" x2="105" y2="207.9" stroke="var(--pa)" marker-end="url(#mb)"/>
+    <line x1="150" y1="130" x2="105" y2="52.1" stroke="var(--pa)" marker-end="url(#mb)"/>
+  </g>
+  <g stroke="var(--ink)" stroke-width="2">
+    <line x1="105" y1="207.9" x2="238" y2="131" marker-end="url(#mk)"/>
+    <line x1="105" y1="52.1" x2="105" y2="205" marker-end="url(#mk)"/>
+    <line x1="240" y1="130" x2="107" y2="53.3" marker-end="url(#mk)"/>
+  </g>
+  <circle cx="150" cy="130" r="3.5" fill="var(--ink)"/>
+  <g style="fill:var(--pa);font-weight:700"><text x="195" y="124">Va</text><text x="132" y="180">Vb</text><text x="130" y="88">Vc</text></g>
+  <g style="font-weight:700"><text x="180" y="190">Vab</text><text x="62" y="134">Vbc</text><text x="180" y="78">Vca</text></g>
+  <g style="font-size:13px;fill:var(--muted)"><text x="246" y="134">a</text><text x="95" y="225">b</text><text x="95" y="45">c</text></g>
+</svg>
+<div>
+<p>Draw the three phase voltages from a common point (the neutral). Each line voltage is the arrow <b>from one tip to another</b>: \(\mathbf V_{ab}=\mathbf V_a-\mathbf V_b\) runs from the tip of \(\mathbf V_b\) to the tip of \(\mathbf V_a\) (slide 19).</p>
+<p>The three tips sit on a circle of radius \(V_{LN}\), 120° apart. The chord between two such points has length \(2V_{LN}\sin60^\circ=\sqrt3\,V_{LN}\). So the line voltages form a bigger triangle:</p>
+<div class="big">\[ V_{LL}=\sqrt3\,V_{LN} \]and each line voltage <b>leads</b> its phase voltage by <b>30°</b>.</div>
+</div>
+</div>
+<div class="tbl"><table>
+<tr><th>Phase voltage</th><th>Line voltage (slide 19)</th><th>Rule</th></tr>
+<tr><td>\(\mathbf V_a=V\angle0^\circ\)</td><td>\(\mathbf V_{ab}=\sqrt3V\angle{+30^\circ}\)</td><td>\(\mathbf V_{ab}=\sqrt3\,\mathbf V_a\angle30^\circ\)</td></tr>
+<tr><td>\(\mathbf V_b=V\angle{-}120^\circ\)</td><td>\(\mathbf V_{bc}=\sqrt3V\angle{-}90^\circ\)</td><td>\(\mathbf V_{bc}=\sqrt3\,\mathbf V_b\angle30^\circ\)</td></tr>
+<tr><td>\(\mathbf V_c=V\angle+120^\circ\)</td><td>\(\mathbf V_{ca}=\sqrt3V\angle+150^\circ\)</td><td>\(\mathbf V_{ca}=\sqrt3\,\mathbf V_c\angle30^\circ\)</td></tr>
+</table></div>
+<div class="grid2">
+<svg viewBox="0 0 260 190" aria-label="Vab equals Va plus minus Vb: a parallelogram showing Vab is root 3 times Va and 30 degrees ahead">
+  <line x1="40" y1="160" x2="130" y2="160" stroke="var(--pa)" stroke-width="3" marker-end="url(#mb)"/>
+  <line x1="130" y1="160" x2="175" y2="82.1" stroke="var(--pb)" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#mr)"/>
+  <line x1="40" y1="160" x2="175" y2="82.1" stroke="var(--ink)" stroke-width="3" marker-end="url(#mk)"/>
+  <path d="M80,160 A40,40 0 0 0 74.6,140" fill="none" stroke="var(--muted)"/>
+  <text x="84" y="150" style="font-size:12px">30°</text>
+  <text x="70" y="180" style="fill:var(--pa);font-weight:700">Va</text>
+  <text x="160" y="135" style="fill:var(--pb);font-weight:700">−Vb</text>
+  <text x="8" y="30" style="font-weight:700">Vab = √3 Va ∠30°</text>
+</svg>
+<div>
+<p><b>Same thing as a vector sum.</b> \(\mathbf V_{ab}=\mathbf V_a+(-\mathbf V_b)\). Reversing \(\mathbf V_b\) (at −120°) points it at +60°. Adding two equal arrows 60° apart gives one that bisects them (at 30°) with length \(2V\cos30^\circ=\sqrt3V\).</p>
+<p class="small">The slide 20 example does this with complex numbers; it's worked in full in <a href="#examples">section 12</a>.</p>
+</div>
+</div>
+<div class="trap"><b>Common slip:</b> using \(V_{LL}\) where the formula needs \(V_{LN}\) (or the other way) gives answers off by exactly √3 = 1.732, or by 3 in a power. If your answer is 1.73× or 3× the expected one, that is the bug.</div>
+
+<!-- ================= PLAYGROUND ================= -->
+<h2 id="play">Playground: rotating phasors</h2>
+<p class="small">The three phase voltages spin anticlockwise at ω. Their instantaneous values are the projections onto the vertical axis (sine convention). Watch the three bars: they always add to zero. Tick "line voltages" to draw the triangle and see the √3 and 30°.</p>
+<div class="card">
+<div class="pg">
+  <label><span>V<sub>LN</sub> (rms, V)</span><input id="ppV" type="number" step="any" value="230"></label>
+  <label>Angle ωt (°)<input id="ppT" type="range" min="0" max="360" value="30"></label>
+  <label>Show<select id="ppS"><option value="ln">phase voltages only</option><option value="ll" selected>+ line voltages</option></select></label>
+</div>
+<div class="btns"><button id="ppGo">▶ Animate</button><button data-pp="230">230 V (UK)</button><button data-pp="13800">13.8 kV (Tutorial 3-2)</button><button data-pp="100">100 V (slide 20)</button></div>
+<div class="grid2">
+<svg id="ppSvg" viewBox="0 0 300 300" aria-label="rotating phasor diagram"></svg>
+<svg id="ppBar" viewBox="0 0 300 300" aria-label="instantaneous values of va, vb, vc and their sum"></svg>
+</div>
+<div class="tbl"><table id="ppT2"></table></div>
+</div>
+
+<!-- ================= DELTA ================= -->
+<h2 id="delta">7. The delta (Δ) connection</h2>
+<div class="grid2">
+<svg viewBox="0 0 420 220" aria-label="wye source feeding a delta load: each impedance sits between two lines, phase currents Iab Ibc Ica circulate in the triangle">
+  <rect x="10" y="20" width="110" height="180" rx="8" fill="var(--tint)" stroke="var(--ink)" stroke-width="1.5"/>
+  <text x="65" y="105" text-anchor="middle" style="font-size:13px">balanced</text><text x="65" y="122" text-anchor="middle" style="font-size:13px">3-φ source</text>
+  <g stroke="var(--ink)" stroke-width="1.5" fill="none"><path d="M120,40 H330"/><path d="M120,150 H260"/><path d="M120,195 H400 V150"/></g>
+  <g stroke-width="3" fill="none"><line x1="330" y1="40" x2="260" y2="150" stroke="var(--pa)"/><line x1="260" y1="150" x2="400" y2="150" stroke="var(--pb)"/><line x1="400" y1="150" x2="330" y2="40" stroke="var(--pc)"/></g>
+  <g fill="var(--card)" stroke="var(--ink)" stroke-width="2"><rect x="283" y="83" width="24" height="24" transform="rotate(-57.5 295 95)"/><rect x="318" y="140" width="24" height="20"/><rect x="353" y="83" width="24" height="24" transform="rotate(57.5 365 95)"/></g>
+  <g style="font-size:12px"><text x="290" y="99">Z</text><text x="325" y="155">Z</text><text x="360" y="99">Z</text></g>
+  <g style="font-weight:700"><text x="335" y="34">a</text><text x="246" y="146">b</text><text x="406" y="146">c</text></g>
+  <g style="font-size:12px"><text x="180" y="34">Ia →</text><text x="180" y="144">Ib →</text><text x="180" y="189">Ic →</text></g>
+  <g style="font-size:12px;font-weight:700"><text x="252" y="92" style="fill:var(--pa)">Iab</text><text x="318" y="176" style="fill:var(--pb)">Ibc</text><text x="380" y="78" style="fill:var(--pc)">Ica</text></g>
+</svg>
+<div>
+<p>Now connect each impedance <b>between two lines</b> instead of from a line to a star point (slide 22). There is no neutral on the load side (the source still has one).</p>
+<ul>
+<li>Each impedance sees a <b>line-to-line voltage</b>: \(V_\Delta=V_{LL}\).</li>
+<li>The current in each impedance is a <b>phase current</b> (or delta current): \(\mathbf I_{ab}=\mathbf V_{ab}/\mathbf Z\), \(\mathbf I_{bc}=\mathbf V_{bc}/\mathbf Z\), \(\mathbf I_{ca}=\mathbf V_{ca}/\mathbf Z\) (slide 23).</li>
+<li>Each line feeds two impedances, so by KCL at node a: \(\mathbf I_a=\mathbf I_{ab}-\mathbf I_{ca}\).</li>
+</ul>
+</div>
+</div>
+<div class="grid2">
+<svg viewBox="0 0 280 210" aria-label="phasor diagram: line current Ia equals Iab minus Ica, root 3 bigger and 30 degrees behind Iab">
+  <line x1="60" y1="120" x2="160" y2="120" stroke="var(--pa)" stroke-width="3" marker-end="url(#mb)"/>
+  <line x1="60" y1="120" x2="10" y2="33.4" stroke="var(--pc)" stroke-width="2.5" marker-end="url(#mg)"/>
+  <line x1="160" y1="120" x2="210" y2="206.6" stroke="var(--pc)" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#mg)"/>
+  <line x1="60" y1="120" x2="208" y2="204.5" stroke="var(--ink)" stroke-width="3" marker-end="url(#mk)"/>
+  <path d="M100,120 A40,40 0 0 1 94.6,140" fill="none" stroke="var(--muted)"/><text x="104" y="140" style="font-size:12px">30°</text>
+  <text x="105" y="112" style="fill:var(--pa);font-weight:700">Iab</text>
+  <text x="18" y="70" style="fill:var(--pc);font-weight:700">Ica</text>
+  <text x="196" y="160" style="fill:var(--pc);font-weight:700">−Ica</text>
+  <text x="4" y="206" style="font-weight:700">Ia = √3 Iab ∠−30°</text>
+</svg>
+<div>
+<p>The phase currents are equal and 120° apart (like the voltages). Subtracting two of them is the same geometry as for the voltages, so:</p>
+<div class="big">\[ I_L=\sqrt3\,I_\Delta \]and each line current <b>lags</b> its phase (delta) current by <b>30°</b>.</div>
+<p>Slide 23 gives the magnitude version \(I_\Delta=I_{\text{Line}}/\sqrt3\). The 30° lag is what the 2026 exam asked for ("each delta phase current leads its line current by 30°").</p>
+</div>
+</div>
+<h3>Delta voltages use \(\mathbf V_{ab}\) as the reference</h3>
+<p>For a delta it is natural to put the line-to-line voltage \(\mathbf V_{ab}\) at 0° (slide 24). Then \(\mathbf V_{bc}=V\angle{-}120^\circ\) and \(\mathbf V_{ca}=V\angle+120^\circ\) (= −240°). Nothing else changes: the phase voltages are now at \(\mathbf V_a=V_{LN}\angle{-}30^\circ\) etc., because \(\mathbf V_{ab}\) leads \(\mathbf V_a\) by 30°.</p>
+<div class="trap"><b>Pick one reference and stick to it.</b> Answers like "\(\mathbf I_{AB}=1.56\angle{-}36.9^\circ\)" depend on which phasor you called 0°. State it at the top of your working (e.g. "taking \(\mathbf V_{AN}\) as reference"), and the marker can follow.</div>
+
+<!-- ================= COMPARE ================= -->
+<h2 id="compare">8. Wye vs delta side by side</h2>
+<div class="tbl"><table>
+<tr><th></th><th>Wye (Y, star)</th><th>Delta (Δ)</th></tr>
+<tr><td>Each impedance connected</td><td>line to star point</td><td>line to line</td></tr>
+<tr><td>Voltage across each impedance</td><td>\(V_Y=V_{LN}=V_{LL}/\sqrt3\)</td><td>\(V_\Delta=V_{LL}\)</td></tr>
+<tr><td>Current in each impedance</td><td>\(I_Y=I_L\)</td><td>\(I_\Delta=I_L/\sqrt3\)</td></tr>
+<tr><td>Phase shift (phase vs line)</td><td>\(\mathbf V_{LL}\) leads \(\mathbf V_{LN}\) by 30°</td><td>\(\mathbf I_L\) lags \(\mathbf I_\Delta\) by 30°</td></tr>
+<tr><td>Neutral</td><td>available (n), carries 0 A if balanced</td><td>none</td></tr>
+<tr><td>Total apparent power</td><td colspan="2">\(S=3V_{\text{ph}}I_{\text{ph}}=\sqrt3V_{LL}I_L\) for both (Topic 3B)</td></tr>
+</table></div>
+<p class="small">Memory hook: <b>wye shares current</b> (the impedance current is the line current), <b>delta shares voltage</b> (the impedance voltage is the line voltage). The other quantity always picks up the √3.</p>
+
+<!-- ================= CALCULATOR ================= -->
+<h2 id="calc">Playground: wye or delta load calculator</h2>
+<p class="small">Three identical impedances \(Z=R+jX\) on a balanced supply. Switch between wye and delta and watch which quantities change by √3 (and the power by 3).</p>
+<div class="btns">
+  <button data-c="t33">Tutorial 3-3 (865 V, 50 Ω, Y)</button>
+  <button data-c="t34">Tutorial 3-4 (550 V, 95.3 Ω, Δ)</button>
+  <button data-c="r1">Revision Ex. 1 (400 V, 30 + j40 Ω)</button>
+</div>
+<div class="card">
+<div class="pg">
+  <label>Connection<select id="lcC"><option value="Y">Wye (Y)</option><option value="D">Delta (Δ)</option></select></label>
+  <label><span>V<sub>LL</sub> (V)</span><input id="lcV" type="number" step="any" value="400"></label>
+  <label>R (Ω)<input id="lcR" type="number" step="any" value="30"></label>
+  <label>X (Ω, + inductive)<input id="lcX" type="number" step="any" value="40"></label>
+</div>
+<div class="tbl"><table id="lcT"></table></div>
+</div>
+
+<!-- ================= TRANSFORM ================= -->
+<h2 id="transform">9. Delta ↔ star (wye) transformation</h2>
+<div class="grid2">
+<svg viewBox="0 0 330 170" aria-label="delta with R1 between A and B, R2 between B and C, R3 between A and C, transformed into star with Ra, Rb, Rc">
+  <g fill="none" stroke="var(--accent)" stroke-width="2.5"><path d="M20,30 L140,30 L80,140 Z"/></g>
+  <g fill="none" stroke="var(--good)" stroke-width="2.5"><path d="M260,85 L200,30 M260,85 L320,30 M260,85 L260,150"/></g>
+  <circle cx="260" cy="85" r="3.5" fill="var(--ink)"/>
+  <g style="font-weight:700"><text x="8" y="26">A</text><text x="144" y="26">C</text><text x="74" y="160">B</text><text x="188" y="26">A</text><text x="318" y="22">C</text><text x="266" y="160">B</text></g>
+  <g style="font-size:13px;fill:var(--accent)"><text x="70" y="22">R₃</text><text x="28" y="95">R₁</text><text x="116" y="95">R₂</text></g>
+  <g style="font-size:13px;fill:var(--good)"><text x="212" y="66">Ra</text><text x="296" y="66">Rc</text><text x="266" y="125">Rb</text></g>
+  <text x="170" y="92" text-anchor="middle" style="font-size:20px">⇄</text>
+</svg>
+<div>
+<p><b>Δ → Y</b> (slide 27): each star arm = product of the two delta sides touching that corner ÷ sum of all three.</p>
+\[ \begin{aligned}R_a&=\frac{R_1R_3}{R_1+R_2+R_3}\\[2pt] R_b&=\frac{R_1R_2}{R_1+R_2+R_3}\\[2pt] R_c&=\frac{R_2R_3}{R_1+R_2+R_3}\end{aligned} \]
+<p><b>Y → Δ</b> (slide 28): each delta side = sum of the two arms it joins + their product ÷ the third arm.</p>
+\[ \begin{aligned}R_1&=R_a+R_b+\frac{R_aR_b}{R_c}\\[2pt] R_2&=R_b+R_c+\frac{R_bR_c}{R_a}\\[2pt] R_3&=R_c+R_a+\frac{R_cR_a}{R_b}\end{aligned} \]
+</div>
+</div>
+<p>The same formulas work for complex impedances. For a <b>balanced</b> load (all three equal) they collapse to the one result you will use constantly:</p>
+<div class="big">\[ \mathbf Z_Y=\frac{\mathbf Z_\Delta}{3}\qquad\Longleftrightarrow\qquad \mathbf Z_\Delta=3\,\mathbf Z_Y \]
+Check: \(R_a=\dfrac{R\cdot R}{3R}=\dfrac R3\). A delta of 30 + j60 Ω behaves exactly like a wye of 10 + j20 Ω (Tutorial 3-11).</div>
+<div class="trap"><b>Equivalent ≠ the same resistors.</b> \(\mathbf Z_\Delta=3\mathbf Z_Y\) says which delta <i>behaves like</i> a given wye. If you take the <b>same</b> three resistors and rewire them from Y to Δ, each sees √3 more voltage, so the power goes up by 3 (Tutorial 3-5).</div>
+
+<!-- ================= SIMULINK ================= -->
+<h2 id="simulink">10. Names you will meet in Simulink</h2>
+<div class="tbl"><table>
+<tr><th>Lecture</th><th>Simulink (Three-Phase V-I Measurement block)</th></tr>
+<tr><td>line-to-neutral (phase) voltage</td><td>phase-to-ground</td></tr>
+<tr><td>line-to-line (line) voltage</td><td>phase-to-phase</td></tr>
+</table></div>
+<p class="small">Ground and neutral are different things electrically, but in the balanced systems of this module they sit at the same potential, so we treat them as equivalent (slide 21). Avoid wiring the neutral in Simulink: it usually adds a terminal you don't need.</p>
+
+<!-- ================= EXAMPLES ================= -->
+<h2 id="examples">11. The lecture's worked examples</h2>
+<p class="small">Click to open. Each step has a "Why" line; switch them off with the pill at the top of the menu.</p>
+
+<details><summary>Slide 20: calculate V<sub>ab</sub> given V<sub>a</sub> = 100∠0°, V<sub>b</sub> = 100∠−120°, V<sub>c</sub> = 100∠120° V</summary>
+<ol class="steps">
+<li>\(\mathbf V_{ab}=\mathbf V_a-\mathbf V_b=100-100e^{-j2\pi/3}\).
+<span class="why">A line-to-line voltage is the difference of the two line-to-neutral voltages. Subtracting phasors means subtracting complex numbers, so convert to rectangular form first.</span></li>
+<li>\(100e^{-j2\pi/3}=100\left(\cos(-120^\circ)+j\sin(-120^\circ)\right)=100(-0.5-j0.866)=-50-j86.6\).
+<span class="why">Euler: \(e^{j\theta}=\cos\theta+j\sin\theta\). At −120° the cosine is −0.5 and the sine is −√3/2.</span></li>
+<li>\(\mathbf V_{ab}=100-(-50-j86.6)=150+j86.6\ \text{V}\).
+<span class="why">Minus a negative is a plus: the real parts add to 150 and the imaginary part becomes +86.6.</span></li>
+<li>\(|\mathbf V_{ab}|=\sqrt{150^2+86.6^2}=173.2\ \text{V}=\sqrt3\times100\); angle \(=\tan^{-1}(86.6/150)=30^\circ\).
+<span class="why">Converting back to polar shows the two rules at once: √3 times the phase magnitude, 30° ahead of \(\mathbf V_a\).</span></li>
+</ol>
+<div class="ans">V<sub>ab</sub> = 150 + j86.6 V = 173.2∠30° V</div>
+</details>
+
+<details><summary>Slides 13–14: reading the waveforms of a balanced resistive wye</summary>
+<p class="small">The plots show phase voltages with peak 14.1 V and resistor currents with peak 2.83 A, all in phase with their voltages.</p>
+<ol class="steps">
+<li>rms values: \(V=14.14/\sqrt2=10\) V, \(I=2.83/\sqrt2=2\) A.
+<span class="why">Phasor magnitudes and power formulas use rms, and for a sine rms = peak/√2.</span></li>
+<li>\(R=V/I=10/2=5\ \Omega\). Voltage and current peak together, so the load is purely resistive.
+<span class="why">Each resistor sits across one phase voltage (wye), so plain Ohm's law per phase.</span></li>
+<li>\(\mathbf I_a+\mathbf I_b+\mathbf I_c=0\): the dotted "sum of currents" line sits on zero.
+<span class="why">Three equal currents 120° apart cancel, exactly as the voltages do. This is why the neutral can be dropped.</span></li>
+</ol>
+<div class="ans">10 V rms per phase, 2 A rms, R = 5 Ω, neutral current 0 (each phase takes 20 W, 60 W total: see 3B)</div>
+</details>
+
+<!-- ================= TUTORIAL ================= -->
+<h2 id="tut">12. Tutorial solutions</h2>
+
+<div class="card">
+<h3 style="margin-top:0">Tutorial 3-1: Three separate loads on a 3-phase generator (Wildi 8.2)</h3>
+<p class="small">Three 20 Ω resistors, each connected across its own generator winding (six wires). Effective (rms) voltage induced per phase: 120 V. Find (a) power per resistor, (b) total power, (c) peak power P<sub>m</sub> per resistor.</p>
+<ol class="steps">
+<li><b>(a)</b> \(P=\dfrac{V^2}{R}=\dfrac{120^2}{20}=720\ \text{W}\).
+<span class="why">"Effective" means rms. With six wires each resistor is directly across one winding, so it sees the full 120 V. Average power in a resistor is \(V_{\text{rms}}^2/R\).</span></li>
+<li><b>(b)</b> \(P_T=3P=3\times720=2.16\ \text{kW}\).
+<span class="why">The three phases are identical (balanced), and power is a scalar, so just add the three.</span></li>
+<li><b>(c)</b> \(P_m=V_mI_m=(\sqrt2\,V)(\sqrt2\,I)=2VI=2\times720=1440\ \text{W}\).
+<span class="why">In a resistor \(p(t)=V_mI_m\sin^2\omega t\), which peaks at \(V_mI_m\) and averages to half of that. So peak = 2 × average. Check: \(V_m=169.7\) V, \(I_m=8.49\) A, product 1440 W.</span></li>
+</ol>
+<div class="ans">(a) 720 W &nbsp; (b) 2.16 kW &nbsp; (c) 1440 W</div>
+<p class="small">Each phase pulses between 0 and 1440 W, but the three together give a steady 2160 W (Topic 3B, section 1).</p>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0">Tutorial 3-2: Wye generator, 60 Hz, line voltage 23 900 V (Wildi 8.3)</h3>
+<p class="small">Find (a) the line-to-neutral voltage, (b) the voltage induced in each winding, (c) the time between the positive peaks of phases A and B, (d) the peak line voltage, (e) the phasor diagram of line and phase voltages.</p>
+<ol class="steps">
+<li><b>(a)</b> \(V_{LN}=\dfrac{V_{LL}}{\sqrt3}=\dfrac{23\,900}{\sqrt3}=13\,800\ \text{V}=13.8\ \text{kV}\).
+<span class="why">A generator is rated by its line voltage. In a wye the phase voltage is √3 smaller.</span></li>
+<li><b>(b)</b> \(V_a=V_b=V_c=13.8\ \text{kV}\).
+<span class="why">In a wye each winding sits between a line terminal and the neutral, so the voltage induced in a winding is the line-to-neutral voltage.</span></li>
+<li><b>(c)</b> \(T=1/f=1/60=16.67\ \text{ms}\); B peaks 120° = one third of a period after A: \(T_{AB}=T/3=5.56\ \text{ms}\).
+<span class="why">The phases are 120° apart and a full cycle is 360°, so the delay is 120/360 = 1/3 of the period.</span></li>
+<li><b>(d)</b> \(\hat V_{LL}=\sqrt2\times23\,900=33.8\ \text{kV}\).
+<span class="why">23 900 V is an rms value; the peak of a sine is √2 times its rms.</span></li>
+<li><b>(e)</b> Phase voltages: a star of three 13.8 kV phasors 120° apart. Line voltages: the triangle joining their tips, each 23.9 kV and 30° ahead of its phase voltage (diagram in <a href="#root3">section 6</a>).
+<span class="why">This is exactly the slide 19 construction with V = 13.8 kV.</span></li>
+</ol>
+<div class="ans">(a) 13.8 kV &nbsp; (b) 13.8 kV &nbsp; (c) 5.56 ms &nbsp; (d) 33.8 kV</div>
+<p class="small"><span class="fix">Rounding</span> The official solution writes T = 16.6 ms and T<sub>AB</sub> = 5.5 ms (truncated). The correctly rounded values are 16.7 ms and 5.56 ms.</p>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0">Tutorial 3-3: 3-wire wye, line voltage 865 V, 50 Ω per phase (Wildi 8.4)</h3>
+<ol class="steps">
+<li><b>(a)</b> \(V_R=\dfrac{V_{LL}}{\sqrt3}=\dfrac{865}{\sqrt3}=499.4\ \text{V}\approx500\ \text{V}\).
+<span class="why">The load is a wye (each resistor goes to the load neutral), so each resistor sees the line-to-neutral voltage, not the 865 V line voltage.</span></li>
+<li><b>(b)</b> \(I_R=\dfrac{V_R}{R}=\dfrac{500}{50}=10\ \text{A}\).
+<span class="why">Ohm's law on one resistor. In a wye this is also the line current.</span></li>
+<li><b>(c)</b> \(P_R=\dfrac{V_R^2}{R}=\dfrac{500^2}{50}=5\ \text{kW}\), so \(P_T=3P_R=15\ \text{kW}\).
+<span class="why">Power per phase times three. The line is ideal (no losses), so the generator delivers exactly what the load absorbs.</span></li>
+</ol>
+<div class="ans">(a) ≈ 500 V &nbsp; (b) 10 A &nbsp; (c) 15 kW</div>
+<p class="small">Check with line quantities: \(\sqrt3V_{LL}I_L=\sqrt3\times865\times10=14.98\) kW ✓. Using 865 V across each resistor would give 45 kW: the "factor of 3" trap.</p>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0">Tutorial 3-4: Delta load on a 550 V line, line current 10 A (Wildi 8.5)</h3>
+<ol class="steps">
+<li><b>(a)</b> \(I_\Delta=\dfrac{I_L}{\sqrt3}=\dfrac{10}{\sqrt3}=5.77\ \text{A}\).
+<span class="why">Each line current is the phasor difference of two delta currents 120° apart, which makes it √3 bigger. So the impedance current is the line current ÷ √3.</span></li>
+<li><b>(b)</b> \(Z=\dfrac{V_\Delta}{I_\Delta}=\dfrac{550}{5.77}=95.3\ \Omega\).
+<span class="why">In a delta each impedance is across a full line voltage, so it sees 550 V (no √3 here) while carrying 5.77 A.</span></li>
+</ol>
+<div class="ans">(a) 5.77 A &nbsp; (b) ≈ 95 Ω</div>
+<p class="small">Equivalent wye: \(95.3/3=31.8\ \Omega\), and indeed \(317.5\text{ V}/31.8\ \Omega=10\) A line current ✓.</p>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0">Tutorial 3-5: Same resistors, star then delta</h3>
+<p class="small">Three equal resistors r in star on a balanced supply take 1 kW. The same resistors are reconnected in delta on the same supply. Find the power.</p>
+<div class="grid2">
+<svg viewBox="0 0 300 140" aria-label="same three resistors r connected in star and in delta across line voltage VL">
+  <g fill="none" stroke="var(--good)" stroke-width="2.5"><path d="M70,70 V20 M70,70 L27,95 M70,70 L113,95"/></g>
+  <g fill="none" stroke="var(--accent)" stroke-width="2.5"><path d="M190,110 L230,30 L270,110 Z"/></g>
+  <text x="70" y="128" text-anchor="middle" style="font-size:12px">star: r sees V<tspan baseline-shift="sub" style="font-size:9px">L</tspan>/√3</text>
+  <text x="230" y="128" text-anchor="middle" style="font-size:12px">delta: r sees V<tspan baseline-shift="sub" style="font-size:9px">L</tspan></text>
+  <text x="76" y="40" style="font-size:12px">r</text><text x="30" y="80" style="font-size:12px">r</text><text x="100" y="80" style="font-size:12px">r</text>
+  <text x="198" y="66" style="font-size:12px">r</text><text x="255" y="66" style="font-size:12px">r</text><text x="226" y="105" style="font-size:12px">r</text>
+</svg>
+<ol class="steps">
+<li>Star: \(I_Y=\dfrac{V_L/\sqrt3}{r}\), so \(P_Y=3rI_Y^2=\dfrac{V_L^2}{r}\).
+<span class="why">Each star resistor is across a phase voltage \(V_L/\sqrt3\). Squaring the √3 cancels the 3 from three phases.</span></li>
+<li>Delta: \(I_\Delta=\dfrac{V_L}{r}\), so \(P_\Delta=3rI_\Delta^2=\dfrac{3V_L^2}{r}=3P_Y\).
+<span class="why">Now each resistor is across the full line voltage: √3 more voltage, so 3× the power per resistor.</span></li>
+</ol>
+</div>
+<div class="ans">P<sub>Δ</sub> = 3 × 1 kW = 3 kW</div>
+<p class="small">The supply and the resistors are unchanged, only the wiring. This is the flip side of \(Z_\Delta=3Z_Y\): to draw the <i>same</i> power in delta you'd need resistors three times bigger.</p>
+</div>
+
+<!-- ================= CHEAT SHEET ================= -->
+<h2 id="cheat">13. One-screen cheat sheet</h2>
+<div class="tbl"><table>
+<tr><th>What</th><th>Formula</th><th>Remember</th></tr>
+<tr><td>Three-phase voltages</td><td>\(\mathbf V_a=V\angle0^\circ,\ \mathbf V_b=V\angle{-}120^\circ,\ \mathbf V_c=V\angle120^\circ\)</td><td>sum = 0 at every instant</td></tr>
+<tr><td>Line from phase voltages</td><td>\(\mathbf V_{ab}=\mathbf V_a-\mathbf V_b\) etc.</td><td>tip of b → tip of a</td></tr>
+<tr><td>Magnitudes</td><td>\(V_{LL}=\sqrt3\,V_{LN}\)</td><td>ratings are \(V_{LL}\) rms</td></tr>
+<tr><td>Angles</td><td>\(\mathbf V_{ab}=\sqrt3\,\mathbf V_a\angle30^\circ\)</td><td>LL leads LN by 30°</td></tr>
+<tr><td>Wye load</td><td>\(V_Y=V_{LL}/\sqrt3,\ I_Y=I_L,\ \mathbf I_a=\mathbf V_a/\mathbf Z\)</td><td>neutral current 0 if balanced</td></tr>
+<tr><td>Delta load</td><td>\(V_\Delta=V_{LL},\ I_\Delta=I_L/\sqrt3,\ \mathbf I_{ab}=\mathbf V_{ab}/\mathbf Z\)</td><td>\(\mathbf I_a=\mathbf I_{ab}-\mathbf I_{ca}\), lags \(\mathbf I_{ab}\) by 30°</td></tr>
+<tr><td>Balanced Δ ↔ Y</td><td>\(\mathbf Z_\Delta=3\mathbf Z_Y\)</td><td>same line V and I</td></tr>
+<tr><td>Δ → Y (general)</td><td>\(R_a=\dfrac{R_1R_3}{R_1+R_2+R_3}\)</td><td>two touching sides ÷ sum</td></tr>
+<tr><td>Y → Δ (general)</td><td>\(R_1=R_a+R_b+\dfrac{R_aR_b}{R_c}\)</td><td>two arms + product ÷ third</td></tr>
+<tr><td>Same resistors Y → Δ</td><td>\(P_\Delta=3P_Y\)</td><td>Tutorial 3-5</td></tr>
+<tr><td>Peaks and timing</td><td>\(\hat V=\sqrt2V,\ T_{AB}=T/3\)</td><td>peak power in R = 2 × average</td></tr>
+</table></div>
+
+</div>
+
+<script>
+// ---------- static waveform figures ----------
+(function(){
+  const NS='http://www.w3.org/2000/svg';
+  function wave(id,W,H,fns,cols,opt){
+    const s=document.getElementById(id);if(!s)return;
+    const x0=opt.x0||30,x1=W-10,ym=opt.ym||H/2,amp=opt.amp||H*0.35,N=240,span=opt.span||720;
+    let h=`<line x1="${x0}" y1="${ym}" x2="${x1}" y2="${ym}" stroke="var(--muted)" marker-end="url(#mk)"/><line x1="${x0}" y1="${H-8}" x2="${x0}" y2="8" stroke="var(--muted)" marker-end="url(#mk)"/>`;
+    fns.forEach((f,k)=>{let d='';for(let i=0;i<=N;i++){const th=span*i/N,x=x0+(x1-x0-10)*i/N,y=ym-amp*f(th*Math.PI/180);d+=(i?'L':'M')+x.toFixed(1)+','+y.toFixed(1)}
+      h+=`<path d="${d}" fill="${opt.fill&&opt.fill[k]?opt.fill[k]:'none'}" stroke="${cols[k]}" stroke-width="${(opt.w&&opt.w[k])||2.2}" ${opt.dash&&opt.dash[k]?'stroke-dasharray="5 4"':''} ${opt.op&&opt.op[k]?`fill-opacity="${opt.op[k]}"`:''}/>`});
+    (opt.labels||[]).forEach(l=>h+=`<text x="${l[0]}" y="${l[1]}" style="fill:${l[3]};font-weight:700;font-size:13px">${l[2]}</text>`);
+    s.innerHTML=h;
+  }
+  const r=Math.PI/180;
+  wave('w3',640,190,[t=>Math.sin(t),t=>Math.sin(t-120*r),t=>Math.sin(t+120*r),t=>0],['var(--pa)','var(--pb)','var(--pc)','var(--ink)'],
+    {amp:70,ym:95,w:[2.4,2.4,2.4,1.6],dash:[0,0,0,1],labels:[[90,18,'va','var(--pa)'],[160,18,'vb','var(--pb)'],[230,18,'vc','var(--pc)'],[440,186,'dashed: va+vb+vc = 0 at every instant','var(--ink)'],[596,112,'ωt →','var(--muted)']]});
+  // power: one phase shaded, total flat
+  wave('wPulse',330,170,[t=>Math.sin(t)**2,t=>1.5],['var(--pa)','var(--ink)'],{ym:155,amp:62,span:540,fill:['var(--pa)',0],op:[0.18,0],w:[2,2.4],dash:[0,1],
+    labels:[[40,52,'3 phases: total = 3 × average (flat)','var(--ink)'],[40,18,'one phase: swings 0 … 2 × average','var(--pa)']]});
+})();
+
+// ---------- rotating phasor playground ----------
+(function(){
+  const $=id=>document.getElementById(id);
+  const V=$('ppV'),Tn=$('ppT'),Sh=$('ppS');let anim=null;
+  const cx=150,cy=150,Rm=120;
+  const fmt=x=>Math.abs(x)>=1000?(x/1000).toPrecision(4)+' kV':x.toPrecision(4)+' V';
+  function arrow(x1,y1,x2,y2,col,mk,w=3,dash){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w}" ${dash?'stroke-dasharray="5 4"':''} marker-end="url(#${mk})"/>`}
+  function draw(){
+    const v=+V.value||0,th=+Tn.value,ll=Sh.value==='ll';
+    const L=ll?Rm*0.62:Rm*0.9;
+    const ph=[[0,'Va','var(--pa)','mb'],[-120,'Vb','var(--pb)','mr'],[120,'Vc','var(--pc)','mg']];
+    let s=`<circle cx="${cx}" cy="${cy}" r="${L}" fill="none" stroke="var(--line)" stroke-dasharray="3 4"/>
+      <line x1="10" y1="${cy}" x2="290" y2="${cy}" stroke="var(--line)"/><line x1="${cx}" y1="290" x2="${cx}" y2="10" stroke="var(--line)"/>`;
+    const tip=a=>[cx+L*Math.cos((a+th)*Math.PI/180),cy-L*Math.sin((a+th)*Math.PI/180)];
+    ph.forEach(p=>{const[x,y]=tip(p[0]);s+=arrow(cx,cy,x,y,p[2],p[3]);s+=`<text x="${cx+(L+16)*Math.cos((p[0]+th)*Math.PI/180)-10}" y="${cy-(L+16)*Math.sin((p[0]+th)*Math.PI/180)+5}" style="fill:${p[2]};font-weight:700">${p[1]}</text>`});
+    if(ll){
+      const pr=[[1,0,'Vab'],[2,1,'Vbc'],[0,2,'Vca']];
+      pr.forEach(([i,j,n])=>{const a=tip(ph[i][0]),b=tip(ph[j][0]);const ex=a[0]-(a[0]-b[0])*0.04,ey=a[1]-(a[1]-b[1])*0.04;
+        s+=arrow(b[0],b[1],ex,ey,'var(--ink)','mk',2);
+        const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=mx-cx,dy=my-cy,dl=Math.hypot(dx,dy)||1;s+=`<text x="${mx+dx/dl*20-12}" y="${my+dy/dl*20+5}" style="font-weight:700;font-size:13px">${n}</text>`});
+    }
+    s+=`<circle cx="${cx}" cy="${cy}" r="3.5" fill="var(--ink)"/>`;
+    $('ppSvg').innerHTML=s;
+    // bars: instantaneous values (projection on vertical axis), in units of peak
+    const inst=ph.map(p=>Math.sin((p[0]+th)*Math.PI/180));
+    let b=`<line x1="20" y1="150" x2="290" y2="150" stroke="var(--muted)"/>`;
+    const names=['va','vb','vc','sum'],cols=['var(--pa)','var(--pb)','var(--pc)','var(--ink)'],vals=[...inst,inst[0]+inst[1]+inst[2]];
+    vals.forEach((u,k)=>{const x=35+k*65,h=u*95;b+=`<rect x="${x}" y="${Math.min(150,150-h)}" width="44" height="${Math.max(1.5,Math.abs(h))}" fill="${cols[k]}" opacity="${k===3?0.9:0.75}"/>
+      <text x="${x+22}" y="292" text-anchor="middle" style="fill:${cols[k]};font-weight:700">${names[k]}</text>
+      <text x="${x+22}" y="${u>=0?150-h-6:150-h+16}" text-anchor="middle" style="font-size:11px">${k===3?'0':fmt(Math.sqrt(2)*v*u)}</text>`});
+    b+=`<text x="150" y="20" text-anchor="middle" style="font-size:12px;fill:var(--muted)">instantaneous values at ωt = ${th}°</text>`;
+    $('ppBar').innerHTML=b;
+    const s3=Math.sqrt(3),ang=a=>{let x=((a+th+180)%360+360)%360-180;return x.toFixed(0)+'°'};
+    $('ppT2').innerHTML=`<tr><th>Phasor</th><th>Magnitude (rms)</th><th>Angle now</th><th>Phasor</th><th>Magnitude (rms)</th><th>Angle now</th></tr>
+      <tr><td>V<sub>a</sub></td><td>${fmt(v)}</td><td>${ang(0)}</td><td>V<sub>ab</sub></td><td>${fmt(s3*v)}</td><td>${ang(30)}</td></tr>
+      <tr><td>V<sub>b</sub></td><td>${fmt(v)}</td><td>${ang(-120)}</td><td>V<sub>bc</sub></td><td>${fmt(s3*v)}</td><td>${ang(-90)}</td></tr>
+      <tr><td>V<sub>c</sub></td><td>${fmt(v)}</td><td>${ang(120)}</td><td>V<sub>ca</sub></td><td>${fmt(s3*v)}</td><td>${ang(150)}</td></tr>`;
+  }
+  [V,Tn,Sh].forEach(e=>e.addEventListener('input',draw));
+  $('ppGo').onclick=()=>{if(anim){clearInterval(anim);anim=null;$('ppGo').textContent='▶ Animate';return}
+    $('ppGo').textContent='❚❚ Pause';anim=setInterval(()=>{Tn.value=(+Tn.value+2)%360;draw()},40)};
+  document.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{V.value=b.dataset.pp;draw()});
+  draw();
+})();
+
+// ---------- wye / delta load calculator ----------
+(function(){
+  const $=id=>document.getElementById(id),S3=Math.sqrt(3);
+  const els=['lcC','lcV','lcR','lcX'].map($);
+  const pre={t33:['Y',865,50,0],t34:['D',550,95.26,0],r1:['Y',400,30,40]};
+  const f=(x,d=4)=>{if(!isFinite(x))return '–';const a=Math.abs(x);return a>=1e4?Math.round(x).toLocaleString('en-GB'):String(Number(x.toPrecision(d)))};
+  const pw=x=>Math.abs(x)>=1000?f(x/1000)+' k':f(x)+' ';
+  function calc(){
+    const c=els[0].value,V=+els[1].value,R=+els[2].value,X=+els[3].value,Z=Math.hypot(R,X),phi=Math.atan2(X,R),pf=Math.cos(phi);
+    const Vp=c==='Y'?V/S3:V,Ip=Vp/Z,IL=c==='Y'?Ip:Ip*S3,S=3*Vp*Ip,P=S*pf,Q=S*Math.sin(phi);
+    const other=c==='Y'?'delta':'wye',Vo=c==='Y'?V:V/S3,Io=Vo/Z,ILo=c==='Y'?Io*S3:Io;
+    $('lcT').innerHTML=`<tr><th>Quantity</th><th>This connection (${c==='Y'?'Y':'Δ'})</th><th>Same Z in ${other}</th></tr>
+      <tr><td>|Z|, angle, power factor</td><td colspan="2">${f(Z)} Ω ∠${f(phi*180/Math.PI,3)}°, pf = ${f(pf,3)} ${X>0?'lagging':X<0?'leading':'(unity)'}</td></tr>
+      <tr><td>Voltage across each Z</td><td>${f(Vp)} V</td><td>${f(Vo)} V</td></tr>
+      <tr><td>Current in each Z</td><td>${f(Ip)} A</td><td>${f(Io)} A</td></tr>
+      <tr><td>Line current I<sub>L</sub></td><td>${f(IL)} A</td><td>${f(ILo)} A</td></tr>
+      <tr><td>P / Q / S (total)</td><td>${pw(P)}W / ${pw(Q)}var / ${pw(S)}VA</td><td>${pw(3*Vo*Io*pf)}W / ${pw(3*Vo*Io*Math.sin(phi))}var / ${pw(3*Vo*Io)}VA</td></tr>
+      <tr><td>Equivalent wye impedance</td><td colspan="2">${c==='Y'?`${f(R)} + j${f(X)} Ω (already wye)`:`Z/3 = ${f(R/3)} + j${f(X/3)} Ω`}</td></tr>`;
+  }
+  els.forEach(e=>e.addEventListener('input',calc));
+  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const p=pre[b.dataset.c];els.forEach((e,i)=>e.value=p[i]);calc()});
+  calc();
+})();
+</script>
+</body>
+</html>

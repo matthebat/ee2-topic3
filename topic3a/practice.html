@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try{if(localStorage.getItem("whyOff")==="1")document.documentElement.classList.add("why-off")}catch(e){}</script>
+<title>Practice: Topic 3A Three-Phase Definitions</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/site.css">
+<script defer src="../assets/site.js"></script>
+</head>
+<body data-root="../" data-topic="topic3a" data-page="practice.html">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="mk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker>
+</defs></svg>
+<div class="wrap">
+<header>
+  <p>KCL · EE2 2026/27 · Topic 3A</p>
+  <h1>Practice: Three-Phase Definitions</h1>
+  <p>Endless random problems in the style of the tutorial. Every one has a hint and a full worked solution.</p>
+</header>
+<div class="tabs">
+  <a href="./">Lecture &amp; tutorial</a>
+  <a href="practice.html" class="on">Practice problems</a>
+  <a href="quiz.html">Quiz (MCQ)</a>
+</div>
+
+<div class="card">
+  <div class="small" style="margin-bottom:6px">Topics to draw from (tick what you want to drill):</div>
+  <div class="chips" id="chips"></div>
+  <div class="row">
+    <button class="primary" id="newBtn">New problem ↻</button>
+    <span class="score" id="score"></span>
+    <button id="resetScore" title="Reset score">Reset score</button>
+  </div>
+  <div class="small">How to type answers: plain numbers, e.g. <code>12</code>, <code>-0.75</code>, <code>3/4</code>, <code>1.5e5</code> (= 1.5×10⁵). Angles in degrees, e.g. <code>-90</code> (any equivalent angle is accepted, ±1.5°). Answers within about 2% count as correct, so 3 significant figures is plenty.</div>
+</div>
+
+<div class="card" id="prob"></div>
+</div>
+
+<script src="../assets/practice.js"></script>
+<script>
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const kfmt=v=>v>=1000?`${texNum(v/1000,4)}\\ \\text{kV}`:`${texNum(v,4)}\\ \\text{V}`;
+
+const GENS={
+// ---------------------------------------------------------------
+vll:{name:'V_LL ↔ V_LN',gen(){
+  const toLN=Math.random()<0.5;
+  if(toLN){
+    const VL=pick([208,400,415,440,480,550,600,690,865,3300,6600,11000,13800,23900,33000]);
+    const VP=VL/S3;
+    return{statement:T`A balanced wye-connected three-phase generator is rated \(${VL>=1000?texNum(VL/1000,4)+'\\ \\text{kV}':VL+'\\ \\text{V}'}\). What is the voltage induced in each winding (line-to-neutral, rms)?`,
+      answers:[{label:'\\(V_{LN}\\)',type:'num',value:VP,unit:'V'}],
+      hint:'Ratings are always line-to-line rms. Each winding of a wye sits between a line and the neutral.',link:['./#root3','√3 and 30°'],
+      solution:T`<ol><li>The rating is the line-to-line voltage: \(V_{LL}=${VL}\ \text{V}\).</li><li>In a wye each winding is line-to-neutral: \(V_{LN}=\dfrac{V_{LL}}{\sqrt3}=\dfrac{${VL}}{1.732}=${texNum(VP,4)}\ \text{V}\).</li></ol><p class="final">\(V_{LN}\approx${texNum(VP,4)}\ \text{V}\)</p>`};
+  }
+  const VP=pick([100,110,120,127,220,230,240,277,347,7967]);const VL=VP*S3;
+  return{statement:T`Each phase of a balanced wye source produces \(${VP}\ \text{V}\) rms line-to-neutral. Find the line-to-line rms voltage and its peak value.`,
+    answers:[{label:'\\(V_{LL}\\) (rms)',type:'num',value:VL,unit:'V'},{label:'\\(\\hat V_{LL}\\) (peak)',type:'num',value:VL*Math.SQRT2,unit:'V'}],
+    hint:'Line voltage is the distance between the tips of two phasors 120° apart: √3 times the phase voltage. Peak = √2 × rms.',link:['./#root3','√3 and 30°'],
+    solution:T`<ol><li>\(V_{LL}=\sqrt3\,V_{LN}=1.732\times${VP}=${texNum(VL,4)}\ \text{V}\).</li><li>\(\hat V_{LL}=\sqrt2\,V_{LL}=1.414\times${texNum(VL,4)}=${texNum(VL*Math.SQRT2,4)}\ \text{V}\).</li></ol><p class="final">\(V_{LL}\approx${texNum(VL,4)}\ \text{V}\), peak \(\approx${texNum(VL*Math.SQRT2,4)}\ \text{V}\)</p>`};
+}},
+// ---------------------------------------------------------------
+timing:{name:'Frequency & timing',gen(){
+  const f=pick([50,60]),pair=pick([['A','B',1],['B','C',1],['A','C',2]]);
+  const Tm=1000/f,dt=Tm*pair[2]/3;
+  return{statement:T`A balanced three-phase source (sequence A-B-C) runs at \(${f}\ \text{Hz}\). Find the period and the time between the positive peak of phase ${pair[0]} and the next positive peak of phase ${pair[1]}.`,
+    answers:[{label:'Period T',type:'num',value:Tm,unit:'ms'},{label:'Delay',type:'num',value:dt,unit:'ms'}],
+    hint:'T = 1/f. Each phase lags the previous one by 120° = one third of a period.',link:['./#gen','Three voltages'],
+    solution:T`<ol><li>\(T=1/f=1/${f}=${texNum(Tm,4)}\ \text{ms}\).</li><li>Phase ${pair[1]} lags phase ${pair[0]} by \(${120*pair[2]}^\circ\), i.e. \(${pair[2]}/3\) of a period: \(${texNum(Tm,4)}\times${pair[2]}/3=${texNum(dt,3)}\ \text{ms}\).</li></ol><p class="final">\(T\approx${texNum(Tm,4)}\ \text{ms}\), delay \(\approx${texNum(dt,3)}\ \text{ms}\)</p>`};
+}},
+// ---------------------------------------------------------------
+peakp:{name:'Separate resistive loads (6 wires)',gen(){
+  const V=pick([100,110,120,127,220,230,240]),R=pick([10,12,15,20,24,30,40,50]);
+  const P=V*V/R;
+  return{statement:T`Three \(${R}\ \Omega\) resistors are each connected across one winding of a three-phase generator (six wires). The rms voltage induced per winding is \(${V}\ \text{V}\). Find the average power per resistor, the total power, and the peak instantaneous power in one resistor.`,
+    answers:[{label:'P per resistor',type:'num',value:P,unit:'W'},{label:'Total P',type:'num',value:3*P,unit:'W'},{label:'Peak power per resistor',type:'num',value:2*P,unit:'W'}],
+    hint:'Average power in a resistor is V²/R with rms V. The instantaneous power V_m I_m sin²ωt peaks at twice its average.',link:['./#tut','Tutorial 3-1'],
+    solution:T`<ol><li>\(P=V^2/R=${V}^2/${R}=${texNum(P,4)}\ \text{W}\).</li><li>Total \(=3P=${texNum(3*P,4)}\ \text{W}\).</li><li>\(P_m=V_mI_m=2VI=2P=${texNum(2*P,4)}\ \text{W}\).</li></ol><p class="final">\(${texNum(P,4)}\ \text{W}\), \(${texNum(3*P,4)}\ \text{W}\), \(${texNum(2*P,4)}\ \text{W}\)</p>`};
+}},
+// ---------------------------------------------------------------
+wye:{name:'Wye resistive load',gen(){
+  const VL=pick([208,400,415,440,480,600,690,865]),R=pick([10,20,25,30,40,50,60,80,100]);
+  const VP=VL/S3,I=VP/R,P=3*VP*VP/R;
+  return{statement:T`A three-wire wye load has \(${R}\ \Omega\) per phase and is fed by a balanced \(${VL}\ \text{V}\) three-phase line. Find the voltage across each resistor, the current in it, and the total power.`,
+    answers:[{label:'\\(V_R\\)',type:'num',value:VP,unit:'V'},{label:'\\(I_R\\)',type:'num',value:I,unit:'A'},{label:'Total P',type:'num',value:P,unit:'W'}],
+    hint:'Wye: each resistor sees the line-to-neutral voltage V_LL/√3, and carries the line current.',link:['./#tut','Tutorial 3-3'],
+    solution:T`<ol><li>\(V_R=V_{LL}/\sqrt3=${VL}/1.732=${texNum(VP,4)}\ \text{V}\).</li><li>\(I_R=V_R/R=${texNum(VP,4)}/${R}=${texNum(I,4)}\ \text{A}\) (also the line current).</li><li>\(P=3V_R^2/R=3\times${texNum(VP,4)}^2/${R}=${texNum(P,4)}\ \text{W}\) (check: \(V_{LL}^2/R=${texNum(VL*VL/R,4)}\)).</li></ol><p class="final">\(V_R\approx${texNum(VP,4)}\ \text{V}\), \(I_R\approx${texNum(I,4)}\ \text{A}\), \(P\approx${texNum(P,4)}\ \text{W}\)</p>`};
+}},
+// ---------------------------------------------------------------
+delta:{name:'Delta load from line current',gen(){
+  const VL=pick([230,400,415,440,480,550,600,690]),IL=pick([5,6,8,10,12,15,20,25,30]);
+  const Id=IL/S3,Z=VL/Id;
+  return{statement:T`A balanced delta load is connected to a \(${VL}\ \text{V}\) three-phase line. Each line carries \(${IL}\ \text{A}\). Find the current in each load impedance and its magnitude \(|Z|\).`,
+    answers:[{label:'\\(I_\\Delta\\)',type:'num',value:Id,unit:'A'},{label:'\\(|Z|\\)',type:'num',value:Z,unit:'Ω'}],
+    hint:'Delta: each impedance sees the full line voltage; line current = √3 × delta (phase) current.',link:['./#delta','Delta'],
+    solution:T`<ol><li>\(I_\Delta=I_L/\sqrt3=${IL}/1.732=${texNum(Id,4)}\ \text{A}\).</li><li>\(|Z|=V_{LL}/I_\Delta=${VL}/${texNum(Id,4)}=${texNum(Z,4)}\ \Omega\).</li></ol><p class="final">\(I_\Delta\approx${texNum(Id,4)}\ \text{A}\), \(|Z|\approx${texNum(Z,4)}\ \Omega\)</p>`};
+}},
+// ---------------------------------------------------------------
+lineph:{name:'Line-voltage phasors',gen(){
+  const V=pick([100,120,200,230,240]),which=pick(['ab','bc','ca']),ref=pick([0,0,30,-30,90]);
+  const ang={a:ref,b:ref-120,c:ref+120};
+  const p=which[0],q=which[1];
+  const Vp=Cx.pol(V,ang[p]),Vq=Cx.pol(V,ang[q]),D=Cx.sub(Vp,Vq);
+  const wr=a=>{let x=((a+180)%360+360)%360-180;return x};
+  return{statement:T`A balanced source (sequence a-b-c) has \(\mathbf V_a=${V}\angle${ref}^\circ\ \text{V}\). Find \(\mathbf V_{${which}}=\mathbf V_${p}-\mathbf V_${q}\) in polar form.`,
+    answers:[{label:'\\(|\\mathbf V_{'+which+'}|\\)',type:'num',value:Cx.abs(D),unit:'V'},{label:'angle',type:'ang',value:Cx.ang(D),unit:'°'}],
+    hint:'Line voltage = √3 × phase voltage, leading the first-named phase voltage by 30°. Or subtract in rectangular form.',link:['./#root3','√3 and 30°'],
+    solution:T`<ol><li>\(\mathbf V_${p}=${V}\angle${wr(ang[p])}^\circ=${Cx.tex(Vp)}\), \(\mathbf V_${q}=${V}\angle${wr(ang[q])}^\circ=${Cx.tex(Vq)}\).</li><li>\(\mathbf V_{${which}}=${Cx.tex(D)}\ \text{V}\).</li><li>Polar: \(${Cx.ptex(D,4)}\). Shortcut: \(\sqrt3\times${V}=${texNum(V*S3,4)}\) at \(${wr(ang[p])}^\circ+30^\circ=${wr(ang[p]+30)}^\circ\) ✓.</li></ol><p class="final">\(\mathbf V_{${which}}\approx${texNum(V*S3,4)}\angle${wr(ang[p]+30)}^\circ\ \text{V}\)</p>`};
+}},
+// ---------------------------------------------------------------
+ydpow:{name:'Same resistors: star vs delta',gen(){
+  const P=pick([0.5,1,1.5,2,3,4,6,9,12]),toD=Math.random()<0.5;
+  const ans=toD?3*P:P/3;
+  return{statement:T`Three equal resistors connected in ${toD?'star':'delta'} on a balanced three-phase supply take \(${P}\ \text{kW}\). The same resistors are reconnected in ${toD?'delta':'star'} on the same supply. What power do they take now?`,
+    answers:[{label:'P',type:'num',value:ans,unit:'kW'}],
+    hint:'Star: each resistor sees V_L/√3. Delta: each sees V_L. Power goes with V², so the ratio is 3.',link:['./#tut','Tutorial 3-5'],
+    solution:T`<ol><li>\(P_Y=3\dfrac{(V_L/\sqrt3)^2}{r}=\dfrac{V_L^2}{r}\), \(P_\Delta=3\dfrac{V_L^2}{r}\). So \(P_\Delta=3P_Y\).</li><li>${toD?`\\(P_\\Delta=3\\times${P}=${sg(ans)}\\ \\text{kW}\\)`:`\\(P_Y=${P}/3=${sg(ans)}\\ \\text{kW}\\)`}.</li></ol><p class="final">\(P\approx${sg(ans)}\ \text{kW}\)</p>`};
+}},
+// ---------------------------------------------------------------
+d2y:{name:'Δ ↔ Y transformation',gen(){
+  const mode=pick(['bal','gen','y2d']);
+  if(mode==='bal'){
+    const R=rint(2,20)*3,X=rint(1,20)*3*pick([1,1,-1]);
+    return{statement:T`A balanced delta load has \(\mathbf Z_\Delta=${R}${X<0?'-':'+'}j${Math.abs(X)}\ \Omega\) per phase. Find the equivalent wye impedance per phase.`,
+      answers:[{label:'R',type:'num',value:R/3,unit:'Ω'},{label:'X',type:'num',value:X/3,unit:'Ω'}],
+      hint:'Balanced: Z_Y = Z_Δ / 3 (both real and imaginary parts).',link:['./#transform','Δ ↔ Y'],
+      solution:T`<ol><li>\(\mathbf Z_Y=\mathbf Z_\Delta/3=(${R}${X<0?'-':'+'}j${Math.abs(X)})/3=${R/3}${X<0?'-':'+'}j${Math.abs(X/3)}\ \Omega\).</li></ol><p class="final">\(\mathbf Z_Y=${R/3}${X<0?'-':'+'}j${Math.abs(X/3)}\ \Omega\)</p>`};
+  }
+  if(mode==='gen'){
+    const R1=rint(2,12)*5,R2=rint(2,12)*5,R3=rint(2,12)*5,S=R1+R2+R3;
+    const arm=pick(['a','b','c']),num={a:[R1,R3],b:[R1,R2],c:[R2,R3]}[arm];
+    return{statement:T`A delta has \(R_1=${R1}\ \Omega\) between A and B, \(R_2=${R2}\ \Omega\) between B and C, and \(R_3=${R3}\ \Omega\) between A and C. Find the star arm \(R_${arm}\) connected to terminal ${arm.toUpperCase()}.`,
+      answers:[{label:'\\(R_'+arm+'\\)',type:'num',value:num[0]*num[1]/S,unit:'Ω'}],
+      hint:'Star arm = product of the two delta sides touching that terminal ÷ sum of all three.',link:['./#transform','Δ ↔ Y'],
+      solution:T`<ol><li>Sides touching ${arm.toUpperCase()}: \(${num[0]}\) and \(${num[1]}\ \Omega\). Sum of all three: \(${S}\ \Omega\).</li><li>\(R_${arm}=\dfrac{${num[0]}\times${num[1]}}{${S}}=${texNum(num[0]*num[1]/S,4)}\ \Omega\).</li></ol><p class="final">\(R_${arm}\approx${texNum(num[0]*num[1]/S,4)}\ \Omega\)</p>`};
+  }
+  const Ra=rint(1,10)*2,Rb=rint(1,10)*2,Rc=rint(1,10)*2;const R1=Ra+Rb+Ra*Rb/Rc;
+  return{statement:T`A star has arms \(R_a=${Ra}\ \Omega\), \(R_b=${Rb}\ \Omega\), \(R_c=${Rc}\ \Omega\). Find the equivalent delta resistance \(R_1\) between terminals A and B.`,
+    answers:[{label:'\\(R_1\\)',type:'num',value:R1,unit:'Ω'}],
+    hint:'Delta side = sum of the two arms it joins + their product ÷ the third arm.',link:['./#transform','Δ ↔ Y'],
+    solution:T`<ol><li>\(R_1=R_a+R_b+\dfrac{R_aR_b}{R_c}=${Ra}+${Rb}+\dfrac{${Ra}\times${Rb}}{${Rc}}=${texNum(R1,4)}\ \Omega\).</li></ol><p class="final">\(R_1\approx${texNum(R1,4)}\ \Omega\)</p>`};
+}},
+// ---------------------------------------------------------------
+concept:{name:'Concept check',gen(){
+  const Q=[
+    {q:'In a balanced <b>wye</b> load, the current in each load impedance equals…',o:['the line current','line current ÷ √3','line current × √3','zero'],a:'the line current',w:'Each impedance is in series with its line, so the currents are the same.',l:['./#wye','Wye']},
+    {q:'In a balanced <b>delta</b> load, the voltage across each impedance equals…',o:['the line-to-line voltage','line-to-line ÷ √3','the line-to-neutral voltage × 3','zero'],a:'the line-to-line voltage',w:'Each delta impedance is connected directly between two lines.',l:['./#delta','Delta']},
+    {q:'In a balanced delta, each line current relative to the corresponding delta (phase) current is…',o:['√3 bigger, lagging by 30°','√3 bigger, leading by 30°','√3 smaller, lagging by 30°','equal and in phase'],a:'√3 bigger, lagging by 30°',w:'I_a = I_ab − I_ca = √3 I_ab ∠−30°.',l:['./#delta','Delta']},
+    {q:'V_ab relative to V_a (sequence a-b-c) is…',o:['√3 bigger, leading by 30°','√3 bigger, lagging by 30°','equal, leading by 120°','2× bigger, leading by 60°'],a:'√3 bigger, leading by 30°',w:'V_ab = V_a − V_b = √3 V_a ∠30°.',l:['./#root3','√3 and 30°']},
+    {q:'The current in the neutral of a <b>balanced</b> four-wire wye is…',o:['zero','I_L','√3 I_L','3 I_L'],a:'zero',w:'Three equal currents 120° apart sum to zero.',l:['./#wye','Wye']},
+    {q:'A "415 V three-phase supply" means…',o:['415 V line-to-line rms','415 V line-to-neutral rms','415 V peak line-to-line','415 V peak line-to-neutral'],a:'415 V line-to-line rms',w:'Three-phase ratings are line-to-line rms by convention.',l:['./#notation','LN vs LL']},
+    {q:'A balanced delta of Z per phase is equivalent to a wye of…',o:['Z/3 per phase','3Z per phase','Z/√3 per phase','Z per phase'],a:'Z/3 per phase',w:'Z_Y = Z_Δ/3, from the Δ→Y formula with three equal sides.',l:['./#transform','Δ ↔ Y']},
+    {q:'Which is NOT a drawback of single-phase power for large loads?',o:['It needs fewer conductors','Power pulsates at 2f','Single-phase induction motors are not self-starting','Lower efficiency of transmission'],a:'It needs fewer conductors',w:'Three-phase actually needs fewer conductors for the same power; the other three are the lecture\'s listed drawbacks.',l:['./#why3','Why three-phase']},
+    {q:'In Simulink\'s Three-Phase V-I Measurement block, "phase-to-phase" means…',o:['line-to-line','line-to-neutral','phase-to-ground','peak'],a:'line-to-line',w:'phase-to-ground = line-to-neutral, phase-to-phase = line-to-line.',l:['./#simulink','Simulink names']},
+  ];
+  const k=pick(Q);
+  return{statement:k.q,svg:'',answers:[{label:'Answer',type:'sel',options:shuffle([...k.o]),value:k.a}],
+    hint:'Picture the circuit: what is each impedance connected between, and what is in series with what?',link:k.l,
+    solution:`<ol><li>${k.w}</li></ol><p class="final">${k.a}</p>`};
+}},
+};
+Practice.start(GENS,'p3a:');
+</script>
+</body>
+</html>
