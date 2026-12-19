@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try{if(localStorage.getItem("whyOff")==="1")document.documentElement.classList.add("why-off")}catch(e){}</script>
+<title>Practice: Topic 3B Three-Phase Power</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../assets/site.css">
+<script defer src="../assets/site.js"></script>
+</head>
+<body data-root="../" data-topic="topic3b" data-page="practice.html">
+<div class="wrap">
+<header>
+  <p>KCL · EE2 2026/27 · Topic 3B</p>
+  <h1>Practice: Three-Phase Power &amp; PF Correction</h1>
+  <p>Endless random problems in the style of the tutorial. Every one has a hint and a full worked solution.</p>
+</header>
+<div class="tabs">
+  <a href="./">Lecture &amp; tutorial</a>
+  <a href="practice.html" class="on">Practice problems</a>
+  <a href="quiz.html">Quiz (MCQ)</a>
+</div>
+
+<div class="card">
+  <div class="small" style="margin-bottom:6px">Topics to draw from (tick what you want to drill):</div>
+  <div class="chips" id="chips"></div>
+  <div class="row">
+    <button class="primary" id="newBtn">New problem ↻</button>
+    <span class="score" id="score"></span>
+    <button id="resetScore" title="Reset score">Reset score</button>
+  </div>
+  <div class="small">How to type answers: plain numbers, e.g. <code>12</code>, <code>-0.75</code>, <code>3/4</code>, <code>1.5e5</code> (= 1.5×10⁵). Reactive power is signed: positive for lagging/inductive, negative for leading/capacitive. Answers within about 2% count as correct, so 3 significant figures is plenty.</div>
+</div>
+
+<div class="card" id="prob"></div>
+</div>
+
+<script src="../assets/practice.js"></script>
+<script>
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const zt=(R,X)=>`${R}${X<0?'-':'+'}j${Math.abs(X)}`;
+const PFS=[0.6,0.65,0.7,0.707,0.75,0.8,0.85,0.9];
+
+const GENS={
+// ---------------------------------------------------------------
+balpow:{name:'Balanced Y/Δ load: I, P, Q',gen(){
+  const conn=pick(['Y','Δ']),VL=pick([400,415,440,480,600,690]);
+  const [R,X]=pick([[30,40],[24,18],[16,12],[40,30],[60,80],[12,16],[20,15],[45,60],[8,6]]);
+  const Z=Math.hypot(R,X),pf=R/Z,Vp=conn==='Y'?VL/S3:VL,Ip=Vp/Z,IL=conn==='Y'?Ip:Ip*S3,P=3*Ip*Ip*R,Q=3*Ip*Ip*X;
+  return{statement:T`Three identical impedances \(\mathbf Z=${zt(R,X)}\ \Omega\) are connected in <b>${conn==='Y'?'wye':'delta'}</b> to a balanced \(${VL}\ \text{V}\) three-phase supply. Find the line current, the total active power and the total reactive power.`,
+    answers:[{label:'\\(I_L\\)',type:'num',value:IL,unit:'A'},{label:'P',type:'num',value:P/1000,unit:'kW'},{label:'Q',type:'num',value:Q/1000,unit:'kvar'}],
+    hint:conn==='Y'?'Wye: each Z sees V_LL/√3 and carries the line current.':'Delta: each Z sees V_LL; line current = √3 × phase current.',link:['./#examples','Revision Example 1'],
+    solution:T`<ol><li>\(|Z|=\sqrt{${R}^2+${X}^2}=${sg(Z,4)}\ \Omega\), PF \(=${R}/${sg(Z,4)}=${sg(pf)}\) lagging.</li>
+    <li>Voltage across each Z: \(${conn==='Y'?`${VL}/\\sqrt3=`:''}${sg(Vp,4)}\ \text{V}\); phase current \(${sg(Vp,4)}/${sg(Z,4)}=${sg(Ip,4)}\ \text{A}\).</li>
+    <li>\(I_L=${conn==='Y'?sg(Ip,4):`\\sqrt3\\times${sg(Ip,4)}=${sg(IL,4)}`}\ \text{A}\).</li>
+    <li>\(P=3I_{ph}^2R=3\times${sg(Ip,4)}^2\times${R}=${texNum(P/1000,4)}\ \text{kW}\), \(Q=3I_{ph}^2X=${texNum(Q/1000,4)}\ \text{kvar}\). Check: \(\sqrt3V_{LL}I_L\cos\varphi=${texNum(S3*VL*IL*pf/1000,4)}\ \text{kW}\).</li></ol>
+    <p class="final">\(I_L\approx${sg(IL,4)}\ \text{A}\), \(P\approx${texNum(P/1000,4)}\ \text{kW}\), \(Q\approx${texNum(Q/1000,4)}\ \text{kvar}\)</p>`};
+}},
+// ---------------------------------------------------------------
+ilp:{name:'Line & phase current from P and PF',gen(){
+  const P=pick([5,6,7.5,10,12,15,20,25,30,45]),pf=pick(PFS),VL=pick([400,415,440,480,690]),conn=pick(['wye','delta']);
+  const IL=P*1000/(S3*VL*pf),Ip=conn==='wye'?IL:IL/S3;
+  return{statement:T`A balanced three-phase load takes \(${P}\ \text{kW}\) at a power factor of \(${pf}\) lagging from a \(${VL}\ \text{V}\) supply. Find the line current and the current in each phase of the load if it is <b>${conn}</b>-connected.`,
+    answers:[{label:'\\(I_L\\)',type:'num',value:IL,unit:'A'},{label:'Phase current',type:'num',value:Ip,unit:'A'}],
+    hint:'P = √3 V_LL I_L cos φ works for both connections. Then wye: I_ph = I_L; delta: I_ph = I_L/√3.',link:['./#examples','Revision Example 2'],
+    solution:T`<ol><li>\(I_L=\dfrac{P}{\sqrt3V_{LL}\cos\varphi}=\dfrac{${P*1000}}{\sqrt3\times${VL}\times${pf}}=${sg(IL,4)}\ \text{A}\).</li>
+    <li>${conn==='wye'?T`Wye: phase current = line current = \(${sg(IL,4)}\ \text{A}\).`:T`Delta: \(I_\Delta=I_L/\sqrt3=${sg(Ip,4)}\ \text{A}\).`}</li></ol>
+    <p class="final">\(I_L\approx${sg(IL,4)}\ \text{A}\), \(I_{ph}\approx${sg(Ip,4)}\ \text{A}\)</p>`};
+}},
+// ---------------------------------------------------------------
+tri:{name:'Power triangle',gen(){
+  if(Math.random()<0.5){
+    const S=pick([500,880,1000,1200,2500,5000,10000]),pf=pick(PFS),lead=Math.random()<0.3;
+    const P=S*pf,Q=(lead?-1:1)*S*Math.sqrt(1-pf*pf);
+    return{statement:T`A load takes \(${S}\ \text{VA}\) at a power factor of \(${pf}\) ${lead?'leading':'lagging'}. Find P and Q (signed).`,
+      answers:[{label:'P',type:'num',value:P,unit:'W'},{label:'Q',type:'num',value:Q,unit:'var'}],
+      hint:'P = S cos φ, |Q| = S sin φ; Q is negative for a leading (capacitive) load.',link:['./#pf','Power factor'],
+      solution:T`<ol><li>\(\sin\varphi=\sqrt{1-${pf}^2}=${sg(Math.sqrt(1-pf*pf),4)}\).</li><li>\(P=${S}\times${pf}=${sg(P,4)}\ \text{W}\), \(Q=${lead?'-':''}${S}\times${sg(Math.sqrt(1-pf*pf),4)}=${sg(Q,4)}\ \text{var}\) (${lead?'leading → negative':'lagging → positive'}).</li></ol><p class="final">\(P\approx${sg(P,4)}\ \text{W}\), \(Q\approx${sg(Q,4)}\ \text{var}\)</p>`};
+  }
+  const P=rint(2,30),Q=rint(1,25)*pick([1,1,-1]);const S=Math.hypot(P,Q),pf=P/S;
+  return{statement:T`A load absorbs \(P=${P}\ \text{kW}\) and \(Q=${Q}\ \text{kvar}\). Find S and the power factor, and say whether it is leading or lagging.`,
+    answers:[{label:'S',type:'num',value:S,unit:'kVA'},{label:'PF',type:'num',value:pf,unit:''},{label:'Type',type:'sel',options:['lagging','leading'],value:Q>0?'lagging':'leading'}],
+    hint:'S = √(P² + Q²), PF = P/S. Positive Q = inductive = lagging.',link:['./#pf','Power factor'],
+    solution:T`<ol><li>\(S=\sqrt{${P}^2+${Q}^2}=${sg(S,4)}\ \text{kVA}\).</li><li>PF \(=${P}/${sg(S,4)}=${sg(pf,3)}\), ${Q>0?'lagging (Q > 0)':'leading (Q < 0)'}.</li></ol><p class="final">\(S\approx${sg(S,4)}\ \text{kVA}\), PF \(\approx${sg(pf,3)}\) ${Q>0?'lagging':'leading'}</p>`};
+}},
+// ---------------------------------------------------------------
+pf1:{name:'1-φ PF correction to unity',gen(){
+  const S=pick([500,880,1000,1500,2000,3000]),V=pick([110,120,220,230,240]),f=pick([50,50,60]),pf=pick(PFS);
+  const Q=S*Math.sqrt(1-pf*pf),C=Q/(2*Math.PI*f*V*V);
+  return{statement:T`A \(${S}\ \text{VA}\), \(${V}\ \text{V}\), \(${f}\ \text{Hz}\) single-phase load has a power factor of \(${pf}\) lagging. What capacitance in parallel corrects the power factor to unity?`,
+    answers:[{label:'C',type:'num',value:C*1e6,unit:'µF'}],
+    hint:'For unity PF the capacitor supplies all of Q = S sin φ. Then C = Q/(ωV²).',link:['./#tut','Tutorial 3-6'],
+    solution:T`<ol><li>\(Q=S\sin\varphi=${S}\times${sg(Math.sqrt(1-pf*pf),4)}=${sg(Q,4)}\ \text{var}\).</li><li>\(C=\dfrac{Q}{2\pi fV^2}=\dfrac{${sg(Q,4)}}{2\pi\times${f}\times${V}^2}=${sg(C*1e6,4)}\ \mu\text{F}\).</li></ol><p class="final">\(C\approx${sg(C*1e6,4)}\ \mu\text{F}\)</p>`};
+}},
+// ---------------------------------------------------------------
+pf2:{name:'PF correction to a target',gen(){
+  const P=pick([1.2,2.4,3,5,8,12]),V=pick([120,230,240]),f=pick([50,60]);let a=pick([0.6,0.7,0.75,0.8]),b=pick([0.9,0.92,0.95,0.98]);
+  const t1=Math.acos(a),t2=Math.acos(b),Qc=P*1000*(Math.tan(t1)-Math.tan(t2)),C=Qc/(2*Math.PI*f*V*V);
+  return{statement:T`A single-phase load takes \(${P}\ \text{kW}\) at PF \(${a}\) lagging from a \(${V}\ \text{V}\), \(${f}\ \text{Hz}\) supply. Find the reactive power the capacitor must supply and its capacitance to raise the PF to \(${b}\) lagging.`,
+    answers:[{label:'\\(Q_C\\)',type:'num',value:Qc,unit:'var'},{label:'C',type:'num',value:C*1e6,unit:'µF'}],
+    hint:'P is unchanged. Q_C = P(tan φ₁ − tan φ₂), then C = Q_C/(ωV²).',link:['./#pfc','PF correction'],
+    solution:T`<ol><li>\(\varphi_1=\cos^{-1}${a}=${sg(rad2deg(t1),4)}^\circ\), \(\varphi_2=\cos^{-1}${b}=${sg(rad2deg(t2),4)}^\circ\).</li>
+    <li>\(Q_C=${P*1000}\,(\tan${sg(rad2deg(t1),4)}^\circ-\tan${sg(rad2deg(t2),4)}^\circ)=${P*1000}\,(${sg(Math.tan(t1),4)}-${sg(Math.tan(t2),4)})=${sg(Qc,4)}\ \text{var}\).</li>
+    <li>\(C=\dfrac{${sg(Qc,4)}}{2\pi\times${f}\times${V}^2}=${sg(C*1e6,4)}\ \mu\text{F}\).</li></ol><p class="final">\(Q_C\approx${sg(Qc,4)}\ \text{var}\), \(C\approx${sg(C*1e6,4)}\ \mu\text{F}\)</p>`};
+}},
+// ---------------------------------------------------------------
+comb:{name:'Combining two loads',gen(){
+  const P1=pick([6,8,10,12,15,20]),a=pick([0.6,0.7,0.8]),S2=pick([5,8,10,12]),b=pick([0.8,0.9,0.6]),lead=Math.random()<0.6;
+  const Q1=P1*Math.tan(Math.acos(a)),P2=S2*b,Q2=(lead?-1:1)*S2*Math.sqrt(1-b*b),P=P1+P2,Q=Q1+Q2,S=Math.hypot(P,Q),pf=P/S;
+  return{statement:T`Two balanced three-phase loads share a supply. Load 1: \(${P1}\ \text{kW}\) at PF \(${a}\) lagging. Load 2: \(${S2}\ \text{kVA}\) at PF \(${b}\) ${lead?'leading':'lagging'}. Find the total P, total Q (signed) and the overall power factor.`,
+    answers:[{label:'P',type:'num',value:P,unit:'kW'},{label:'Q',type:'num',value:Q,unit:'kvar'},{label:'PF',type:'num',value:pf,unit:''},{label:'Type',type:'sel',options:['lagging','leading'],value:Q>=0?'lagging':'leading'}],
+    hint:'Find P and Q of each load (Q negative if leading), add the Ps and the Qs separately, then S = √(P²+Q²).',link:['./#tut','Tutorial 3-8'],
+    solution:T`<ol><li>Load 1: \(Q_1=P_1\tan(\cos^{-1}${a})=${sg(Q1,4)}\ \text{kvar}\).</li><li>Load 2: \(P_2=${S2}\times${b}=${sg(P2,4)}\ \text{kW}\), \(Q_2=${lead?'-':'+'}${S2}\sqrt{1-${b}^2}=${sg(Q2,4)}\ \text{kvar}\).</li>
+    <li>\(P=${sg(P,4)}\ \text{kW}\), \(Q=${sg(Q,4)}\ \text{kvar}\), \(S=${sg(S,4)}\ \text{kVA}\), PF \(=${sg(pf,3)}\) ${Q>=0?'lagging':'leading'}.</li></ol>
+    <p class="final">\(P\approx${sg(P,4)}\ \text{kW}\), \(Q\approx${sg(Q,4)}\ \text{kvar}\), PF \(\approx${sg(pf,3)}\) ${Q>=0?'lagging':'leading'}</p>`};
+}},
+// ---------------------------------------------------------------
+bank:{name:'3-φ capacitor bank (Δ or Y)',gen(){
+  const Qc=pick([6,9,12,14,15,18,24,30]),VL=pick([400,415,480,690]),f=pick([50,50,60]),conn=pick(['delta','wye']);
+  const Qb=Qc*1000/3,Vc=conn==='delta'?VL:VL/S3,Xc=Vc*Vc/Qb,C=1/(2*Math.PI*f*Xc),IL=Qc*1000/(S3*VL);
+  return{statement:T`A <b>${conn}</b>-connected capacitor bank must supply a total of \(${Qc}\ \text{kvar}\) on a \(${VL}\ \text{V}\), \(${f}\ \text{Hz}\) three-phase system. Find the capacitance of each capacitor and the line current drawn by the bank.`,
+    answers:[{label:'C per capacitor',type:'num',value:C*1e6,unit:'µF'},{label:'Line current',type:'num',value:IL,unit:'A'}],
+    hint:`Each capacitor supplies Q/3 and sees ${conn==='delta'?'V_LL':'V_LN = V_LL/√3'}. X_C = V²/Q_branch, C = 1/(ωX_C). Line current: Q = √3 V_LL I_L.`,link:['./#banks','Capacitor banks'],
+    solution:T`<ol><li>\(Q_{\text{branch}}=${Qc}/3=${sg(Qb/1000,4)}\ \text{kvar}\); each capacitor sees \(${sg(Vc,4)}\ \text{V}\) (${conn==='delta'?'line-to-line':'line-to-neutral'}).</li>
+    <li>\(X_C=\dfrac{${sg(Vc,4)}^2}{${sg(Qb,4)}}=${sg(Xc,4)}\ \Omega\), \(C=\dfrac{1}{2\pi\times${f}\times${sg(Xc,4)}}=${sg(C*1e6,4)}\ \mu\text{F}\).</li>
+    <li>\(I_L=\dfrac{Q}{\sqrt3V_{LL}}=\dfrac{${Qc*1000}}{\sqrt3\times${VL}}=${sg(IL,4)}\ \text{A}\) (same for either connection).</li></ol>
+    <p class="final">\(C\approx${sg(C*1e6,4)}\ \mu\text{F}\), \(I_L\approx${sg(IL,4)}\ \text{A}\)</p>`};
+}},
+// ---------------------------------------------------------------
+perph:{name:'Per-phase: delta load through a cable',gen(){
+  const VL=pick([400,690,1000,3300]),Rc=pick([0.5,1,2]),[R,X]=pick([[3,12],[6,9],[30,60],[12,9],[9,12],[24,18],[15,6]]);
+  const ZY=Cx.c(R/3,X/3),Zt=Cx.add(ZY,Cx.c(Rc,0)),V=VL/S3,I=V/Cx.abs(Zt),PL=3*I*I*R/3;
+  return{statement:T`A balanced delta load \(\mathbf Z_\Delta=${zt(R,X)}\ \Omega\) per phase is fed from a \(${VL}\ \text{V}\) source through a cable of resistance \(${Rc}\ \Omega\) per line. Using the per-phase equivalent, find the line current magnitude and the total power delivered to the load.`,
+    answers:[{label:'|I|',type:'num',value:I,unit:'A'},{label:'\\(P_{\\text{load}}\\)',type:'num',value:PL/1000,unit:'kW'}],
+    hint:'Convert the delta to wye (÷3), put it in series with the cable resistance, drive it with V_LL/√3.',link:['./#tut','Tutorial 3-9'],
+    solution:T`<ol><li>\(\mathbf Z_Y=\mathbf Z_\Delta/3=${Cx.tex(ZY)}\ \Omega\).</li><li>\(\mathbf Z_{\text{tot}}=${Rc}+${Cx.tex(ZY)}=${Cx.tex(Zt)}=${Cx.ptex(Zt,4)}\ \Omega\).</li>
+    <li>\(|I|=\dfrac{${VL}/\sqrt3}{${sg(Cx.abs(Zt),4)}}=\dfrac{${sg(V,4)}}{${sg(Cx.abs(Zt),4)}}=${sg(I,4)}\ \text{A}\).</li>
+    <li>\(P_{\text{load}}=3\,|I|^2R_Y=3\times${sg(I,4)}^2\times${sg(R/3,4)}=${texNum(PL/1000,4)}\ \text{kW}\) (the cable's \(3|I|^2R_c\) is lost on the way).</li></ol>
+    <p class="final">\(|I|\approx${sg(I,4)}\ \text{A}\), \(P_{\text{load}}\approx${texNum(PL/1000,4)}\ \text{kW}\)</p>`};
+}},
+// ---------------------------------------------------------------
+concept:{name:'Concept check',gen(){
+  const Q=[
+    {q:'The total instantaneous power into a balanced three-phase load is…',o:['constant','pulsating at 2f','pulsating at f','zero on average'],a:'constant',w:'The 2ω ripples of the three phases are 120° (×2) apart and cancel.',l:['./#const','Constant power']},
+    {q:'Adding a parallel capacitor to an inductive load changes which of these at the source?',o:['Q and S (and so the current)','P only','P and Q','nothing'],a:'Q and S (and so the current)',w:'P is unchanged; the capacitor cancels part of Q, so S and the line current fall.',l:['./#pfc','PF correction']},
+    {q:'For the same total kvar, a wye capacitor bank needs capacitors that are…',o:['3× bigger than delta','3× smaller than delta','√3× bigger','the same'],a:'3× bigger than delta',w:'Each wye capacitor sees V_LL/√3, so it needs 3× the capacitance: C_Y = 3C_Δ.',l:['./#banks','Capacitor banks']},
+    {q:'A leading power factor means the load is…',o:['capacitive (Q < 0)','inductive (Q > 0)','purely resistive','unbalanced'],a:'capacitive (Q < 0)',w:'Current leads voltage in a capacitor; it supplies vars.',l:['./#pf','Power factor']},
+    {q:'In the per-phase equivalent circuit, the source voltage is…',o:['the line-to-neutral voltage','the line-to-line voltage','√3 × the line voltage','the peak line voltage'],a:'the line-to-neutral voltage',w:'Everything on the per-phase diagram is a wye (phase) quantity.',l:['./#perphase','Per-phase equivalent']},
+    {q:'A neutral wire with 10 Ω resistance is added to a balanced wye system. The load power…',o:['does not change','falls','rises','becomes zero'],a:'does not change',w:'No current flows in the neutral of a balanced system, so its resistance is irrelevant (Tutorial 3-10).',l:['./#tut','Tutorial 3-10']},
+    {q:'In P = √3 V_LL I_L cos φ, φ is the angle between…',o:['a phase voltage and its phase current','V_ab and I_a','V_a and V_ab','two line currents'],a:'a phase voltage and its phase current',w:'φ is the load impedance angle. V_ab–I_a differs by 30°.',l:['./#gen','General P, Q, S']},
+    {q:'Why is power-factor correction worthwhile?',o:['Lower line current and losses for the same useful power','It increases the real power drawn','It raises the supply frequency','It balances an unbalanced load'],a:'Lower line current and losses for the same useful power',w:'I_L = P/(√3 V_LL PF): raising PF lowers I_L and the I²R losses.',l:['./#pf','Power factor']},
+    {q:'Two loads take S₁ = 25 kVA and S₂ = 10 kVA. The total apparent power is…',o:['found from ΣP and ΣQ, not 35 kVA in general','always 35 kVA','always 15 kVA','always √(25² + 10²) kVA'],a:'found from ΣP and ΣQ, not 35 kVA in general',w:'Complex powers add; magnitudes only add if the loads have the same pf (Tutorial 3-8 gives 26.9 kVA).',l:['./#tut','Tutorial 3-8']},
+  ];
+  const k=pick(Q);
+  return{statement:k.q,svg:'',answers:[{label:'Answer',type:'sel',options:shuffle([...k.o]),value:k.a}],
+    hint:'Think about which quantity is shared and which changes.',link:k.l,
+    solution:`<ol><li>${k.w}</li></ol><p class="final">${k.a}</p>`};
+}},
+};
+Practice.start(GENS,'p3b:');
+</script>
+</body>
+</html>

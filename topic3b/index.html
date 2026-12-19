@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141517" media="(prefers-color-scheme: dark)">
+<script>try{if(localStorage.getItem("whyOff")==="1")document.documentElement.classList.add("why-off")}catch(e){}</script>
+<title>Topic 3B: Three-Phase Power and Power-Factor Correction</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<link rel="stylesheet" href="../assets/site.css">
+<script defer src="../assets/site.js"></script>
+</head>
+<body data-root="../" data-topic="topic3b" data-page="index.html">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="mk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker>
+  <marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--pos)"/></marker>
+  <marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--neg)"/></marker>
+  <marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--good)"/></marker>
+  <marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+</defs></svg>
+<div class="wrap">
+
+<header>
+  <p>KCL · EE2 2026/27 · Topic 3B</p>
+  <h1>Topic 3B: Three-Phase Power &amp; Power-Factor Correction</h1>
+  <p>Lecture explained from zero, then every tutorial question solved.</p>
+</header>
+<div class="tabs">
+  <a href="./" class="on">Lecture &amp; tutorial</a>
+  <a href="practice.html">Practice problems</a>
+  <a href="quiz.html">Quiz (MCQ)</a>
+</div>
+
+<nav>
+  <a href="#big">Big picture</a>
+  <a href="#const">Constant power</a>
+  <a href="#playp">Power playground</a>
+  <a href="#vll">P from V<sub>LL</sub></a>
+  <a href="#dres">Delta resistive</a>
+  <a href="#reac">Reactive loads</a>
+  <a href="#ry">R<sub>Δ</sub> = 3R<sub>Y</sub></a>
+  <a href="#gen">General P, Q, S</a>
+  <a href="#perphase">Per-phase equivalent</a>
+  <a href="#pf">Power factor</a>
+  <a href="#pfc">PF correction</a>
+  <a href="#banks">Capacitor banks</a>
+  <a href="#designer">PF designer</a>
+  <a href="#examples">Worked examples</a>
+  <a href="#tut">Tutorial solutions</a>
+  <a href="#cheat">Cheat sheet</a>
+  <a href="practice.html" style="background:var(--accent);color:#fff;border-color:var(--accent)">Practice ↻</a>
+  <a href="quiz.html" style="background:var(--good);color:#fff;border-color:var(--good)">Quiz ✓</a>
+</nav>
+
+<!-- ================= BIG PICTURE ================= -->
+<h2 id="big">0. The whole lecture in 5 sentences</h2>
+<div class="big">
+<ol>
+  <li><b>Three-phase power is constant.</b> Each phase pulses at 2f, but the three pulses cancel, so a balanced load draws a steady \(P=3V_{LN}I_L\cos\varphi\).</li>
+  <li><b>One formula covers wye and delta:</b> \(P=\sqrt3\,V_{LL}I_L\cos\varphi,\ Q=\sqrt3\,V_{LL}I_L\sin\varphi,\ S=\sqrt3\,V_{LL}I_L\), where φ is the angle of each load impedance.</li>
+  <li><b>Solve balanced circuits with one phase:</b> turn every delta into its wye equivalent (\(Z_Y=Z_\Delta/3\)), draw a single line from a source \(V_{LN}\) through the line impedance to the loads, solve, then multiply powers by 3.</li>
+  <li><b>Power factor</b> \(=P/S=\cos\varphi\): <b>lagging</b> for inductive loads (Q &gt; 0), <b>leading</b> for capacitive (Q &lt; 0). Low pf means more current for the same useful power.</li>
+  <li><b>Correct it with capacitors in parallel:</b> they supply \(Q_C=P(\tan\varphi_1-\tan\varphi_2)\), P stays the same, and the line current falls. In a delta bank each capacitor sees \(V_{LL}\); in a wye bank \(V_{LN}\), so \(C_Y=3C_\Delta\).</li>
+</ol>
+</div>
+
+<!-- ================= CONSTANT POWER ================= -->
+<h2 id="const">1. Why three-phase power is constant</h2>
+<p>The simplest case (slide 5): a balanced wye source feeding a balanced wye of resistors R. Take phase a as reference, with rms line-to-neutral voltage \(V_{LN}\):</p>
+\[ v_a=\sqrt2V_{LN}\cos\omega t,\quad v_b=\sqrt2V_{LN}\cos(\omega t-\tfrac{2\pi}3),\quad v_c=\sqrt2V_{LN}\cos(\omega t+\tfrac{2\pi}3) \]
+<ol class="steps">
+<li>Each resistor's instantaneous power is \(p=v^2/R\):
+\[ p_a=\frac{V_{LN}^2}{R}\big(1+\cos2\omega t\big),\quad p_b=\frac{V_{LN}^2}{R}\big(1+\cos(2\omega t-\tfrac{4\pi}3)\big),\quad p_c=\frac{V_{LN}^2}{R}\big(1+\cos(2\omega t+\tfrac{4\pi}3)\big) \]
+<span class="why">\(\cos^2x=\tfrac12(1+\cos2x)\) and \(2\times\tfrac12=1\). Doubling the angle doubles the phase shifts too: ±120° becomes ±240°.</span></li>
+<li>Average power per resistor: \(P_{\text{phase}}=V_{LN}^2/R\) (the cosine averages to zero).</li>
+<li>Add the three: the cosine terms are three equal waves 240° apart (which is the same as 120° apart the other way round), so they <b>sum to zero</b>:
+\[ p=p_a+p_b+p_c=\frac{3V_{LN}^2}{R}\quad\text{(constant, slide 7)} \]
+<span class="why">This is the same "three equal phasors 120° apart cancel" fact from 3A, now applied to the 2ω ripple terms.</span></li>
+</ol>
+<div class="big">In a balanced three-phase circuit there is <b>no oscillating power component</b>. A generator feeding it feels a steady torque, not a shaking one. This is the second big advantage of three-phase (the first: fewer conductors).</div>
+<p>The same holds for any balanced load, not just resistors. With a load angle φ, each phase gives \(p=V_{LN}I_L[\cos\varphi-\cos(2\omega t-\varphi)]\) and the three ripples still cancel, leaving \(p=3V_{LN}I_L\cos\varphi\). Try it below.</p>
+
+<!-- ================= POWER PLAYGROUND ================= -->
+<h2 id="playp">Playground: per-phase vs total power</h2>
+<p class="small">Each coloured curve is one phase's instantaneous power. The black line is their sum. Drag the load angle: per-phase power even goes negative (energy flowing back) once φ is large, but the total stays flat at \(3VI\cos\varphi\).</p>
+<div class="card">
+<div class="pg">
+  <label><span>V<sub>LN</sub> (rms, V)</span><input id="cpV" type="number" step="any" value="10"></label>
+  <label><span>I<sub>L</sub> (rms, A)</span><input id="cpI" type="number" step="any" value="2"></label>
+  <label>Load angle φ (°)<input id="cpP" type="range" min="-90" max="90" value="0"></label>
+</div>
+<div class="btns"><button data-cp="10,2,0">Slides 13 &amp; 3B-6 (10 V, 2 A, R)</button><button data-cp="230,10,36.87">pf 0.8 lagging</button><button data-cp="230,10,90">pure inductor</button></div>
+<svg id="cpSvg" viewBox="0 0 640 240" aria-label="instantaneous power in each phase and their total"></svg>
+<div class="tbl"><table id="cpT"></table></div>
+</div>
+
+<!-- ================= VLL ================= -->
+<h2 id="vll">2. Writing power with line-to-line voltage</h2>
+<p>Ratings and measurements use \(V_{LL}\). Substitute \(V_{LN}=V_{LL}/\sqrt3\) into \(P=3V_{LN}^2/R_Y\) (slide 8):</p>
+<div class="big">\[ P=\frac{3\,(V_{LL}/\sqrt3)^2}{R_Y}=\frac{V_{LL}^2}{R_Y} \]<span class="small">(wye of resistors)</span>
+The √3s cancel and you get a formula that looks just like single-phase \(V^2/R\), but with the line voltage.</div>
+<div class="trap"><b>Don't mix.</b> \(P=V_{LL}^2/R_Y\) is the <b>total</b> for all three phases. Per phase it is \(V_{LN}^2/R_Y\), which is a third of that.</div>
+
+<!-- ================= DELTA RESISTIVE ================= -->
+<h2 id="dres">3. Delta-connected resistive load</h2>
+<div class="grid2">
+<div>
+<p>Now each resistor sits across a line-to-line voltage (slide 9). With \(v_{ab}\) as reference:</p>
+\[ p_{ab}=\frac{V_{LL}^2}{R_\Delta}(1+\cos2\omega t),\ \ p_{bc}=\frac{V_{LL}^2}{R_\Delta}\big(1+\cos(2\omega t-\tfrac{4\pi}3)\big),\ \ p_{ca}=\frac{V_{LL}^2}{R_\Delta}\big(1+\cos(2\omega t+\tfrac{4\pi}3)\big) \]
+<p>Again the ripples cancel (slide 10):</p>
+<div class="big">\[ P=\frac{3\,V_{LL}^2}{R_\Delta} \]<span class="small">(delta of resistors)</span></div>
+</div>
+<div class="tbl"><table>
+<tr><th></th><th>Wye</th><th>Delta</th></tr>
+<tr><td>Voltage on each R</td><td>\(V_{LL}/\sqrt3\)</td><td>\(V_{LL}\)</td></tr>
+<tr><td>Power per R</td><td>\(V_{LL}^2/(3R_Y)\)</td><td>\(V_{LL}^2/R_\Delta\)</td></tr>
+<tr><td>Total P</td><td>\(V_{LL}^2/R_Y\)</td><td>\(3V_{LL}^2/R_\Delta\)</td></tr>
+</table></div>
+</div>
+
+<!-- ================= REACTIVE ================= -->
+<h2 id="reac">4. Inductive and capacitive loads: reactive power</h2>
+<p>Exactly the same bookkeeping works for reactive power (slide 11): find Q per phase, then add the three.</p>
+\[ Q_Y=\frac{V_{LL}^2}{X_Y}\qquad\qquad Q_\Delta=\frac{3\,V_{LL}^2}{X_\Delta} \]
+<p>with \(X=\omega L\) for an inductor (Q positive: absorbs vars) and \(X=-1/(\omega C)\) for a capacitor (Q negative: supplies vars).</p>
+<div class="trap"><b>Sign convention used throughout:</b> inductive load → Q &gt; 0, lagging pf. Capacitive load → Q &lt; 0, leading pf. When you size a capacitor it is often easier to work with magnitudes |Q| and remember the capacitor's Q is negative (Tutorial 3-6 does this).</div>
+
+<!-- ================= RY ================= -->
+<h2 id="ry">5. Where \(R_\Delta=3R_Y\) comes from (again)</h2>
+<p>Two loads are <b>equivalent</b> if they draw the same power from the same supply (slide 12):</p>
+\[ \frac{V_{LL}^2}{R_Y}=\frac{3V_{LL}^2}{R_\Delta}\quad\Longrightarrow\quad R_\Delta=3R_Y \]
+<p>The same as the Δ→Y transform of 3A, now from a power argument. It holds for reactances and complex impedances too: \(\mathbf Z_\Delta=3\mathbf Z_Y\).</p>
+
+<!-- ================= GENERAL ================= -->
+<h2 id="gen">6. General balanced load: P, Q and S</h2>
+<div class="grid2">
+<svg viewBox="0 0 300 220" aria-label="per-phase phasor diagram: Va along the real axis, Ia lagging by phi; Vab 30 degrees ahead of Va">
+  <line x1="40" y1="130" x2="200" y2="130" stroke="var(--pa)" stroke-width="3" marker-end="url(#mb)"/>
+  <line x1="40" y1="130" x2="230" y2="20" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#mk)"/>
+  <line x1="40" y1="130" x2="150" y2="196" stroke="var(--pos)" stroke-width="3" marker-end="url(#mr)"/>
+  <path d="M90,130 A50,50 0 0 1 82.9,155.7" fill="none" stroke="var(--muted)"/><text x="94" y="152" style="font-size:13px">φ</text>
+  <path d="M110,130 A70,70 0 0 0 100.6,95" fill="none" stroke="var(--muted)"/><text x="114" y="112" style="font-size:12px">30°</text>
+  <text x="165" y="120" style="fill:var(--pa);font-weight:700">Va</text>
+  <text x="196" y="52" style="font-weight:700">Vab</text>
+  <text x="152" y="190" style="fill:var(--pos);font-weight:700">Ia</text>
+  <text x="20" y="215" style="font-size:12px;fill:var(--muted)">phase a; b and c are the same, rotated ±120°</text>
+</svg>
+<div>
+<p>For a complex load each phase has a current that lags (or leads) its voltage by the load angle φ. Each phase can be analysed on its own (slide 13) and the totals are three times one phase:</p>
+<div class="big">
+\[ P=3V_{LN}I_L\cos\varphi=\sqrt3\,V_{LL}I_L\cos\varphi \]
+\[ Q=3V_{LN}I_L\sin\varphi=\sqrt3\,V_{LL}I_L\sin\varphi \]
+\[ S=3V_{LN}I_L=\sqrt3\,V_{LL}I_L,\qquad \mathbf S=P+jQ \]
+</div>
+</div>
+</div>
+<div class="trap"><b>φ is the angle between a phase voltage and its own phase current</b>, i.e. the angle of the load impedance. It is <i>not</i> the angle between \(\mathbf V_{ab}\) and \(\mathbf I_a\) (that is φ + 30°). Using line voltage and line current is fine for the magnitudes in \(\sqrt3V_{LL}I_L\), but the cos is always cos φ of the impedance.</div>
+<p class="small">\(\sqrt3V_{LL}I_L\) works for both wye and delta: for a delta, \(3V_\Delta I_\Delta=3V_{LL}(I_L/\sqrt3)=\sqrt3V_{LL}I_L\).</p>
+
+<!-- ================= PER PHASE ================= -->
+<h2 id="perphase">7. The single-phase (per-phase) equivalent circuit</h2>
+<p>In a balanced system every phase has the same rms voltages and currents, just shifted by 120°. So we solve <b>one</b> phase and copy (slide 14). Recipe:</p>
+<ol class="steps">
+<li><b>Convert every delta to a wye</b>: \(\mathbf Z_Y=\mathbf Z_\Delta/3\). Delta sources too (their \(V_{LN}=V_{LL}/\sqrt3\)).
+<span class="why">Only in a wye is every element between a line and the neutral, so one line plus the neutral describes everything.</span></li>
+<li><b>Draw phase a only</b>: source \(V_{LN}\angle0^\circ\) → line impedance → the wye-equivalent loads (in parallel if several, slide 16) → back to neutral.
+<span class="why">The neutral carries no current in a balanced system, so it is an ideal return path at 0 V whether or not a neutral wire physically exists (slide 15).</span></li>
+<li><b>Solve with ordinary AC circuit theory</b>: \(\mathbf I_a=\mathbf V_a/\mathbf Z_{\text{total}}\), voltage dividers, etc.</li>
+<li><b>Convert back</b>: \(\mathbf I_b=\mathbf I_a\angle{-}120^\circ\), \(\mathbf I_c=\mathbf I_a\angle120^\circ\); line voltages ×√3 ∠+30°; delta phase currents \(=\mathbf I_L/\sqrt3\angle+30^\circ\); total powers ×3.</li>
+</ol>
+<div class="grid2">
+<svg viewBox="0 0 330 150" aria-label="per-phase equivalent: source VLN, line impedance, two wye loads in parallel, neutral return">
+  <g stroke="var(--ink)" stroke-width="1.6" fill="none"><path d="M30,40 H90 M130,40 H270 M200,40 V60 M270,40 V60 M200,100 V125 M270,100 V125 M30,125 H270 M30,40 V58 M30,92 V125"/></g>
+  <circle cx="30" cy="75" r="17" fill="var(--card)" stroke="var(--pa)" stroke-width="2"/><text x="22" y="80">~</text>
+  <rect x="90" y="32" width="40" height="16" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+  <rect x="190" y="60" width="20" height="40" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+  <rect x="260" y="60" width="20" height="40" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+  <g style="font-size:12px"><text x="52" y="80" style="fill:var(--pa)">V<tspan baseline-shift="sub" style="font-size:9px">LN</tspan>∠0°</text>
+  <text x="94" y="26">Z<tspan baseline-shift="sub" style="font-size:9px">line</tspan></text><text x="150" y="85">Z<tspan baseline-shift="sub" style="font-size:9px">Y1</tspan></text><text x="285" y="85">Z<tspan baseline-shift="sub" style="font-size:9px">Y2</tspan></text>
+  <text x="150" y="30" style="fill:var(--pos)">I<tspan baseline-shift="sub" style="font-size:9px">a</tspan> →</text><text x="110" y="142" style="fill:var(--good)">neutral (0 V, no net current)</text></g>
+</svg>
+<div>
+<p>This is the picture you draw for Tutorials 3-9 to 3-11 and the exam. Everything in it is a <b>phase</b> quantity: line-to-neutral voltages and wye impedances.</p>
+<div class="trap" style="margin-bottom:0"><b>Most common exam error:</b> putting \(V_{LL}\) on the per-phase diagram, or a delta impedance without dividing by 3. Both make the current wrong by √3 or 3.</div>
+</div>
+</div>
+
+<!-- ================= PF ================= -->
+<h2 id="pf">8. Power factor</h2>
+<div class="grid2">
+<svg viewBox="0 0 330 200" aria-label="power triangle: P horizontal, Q vertical, S hypotenuse at angle phi; capacitor reduces Q to Q new and S to S new">
+  <line x1="30" y1="170" x2="250" y2="170" stroke="var(--neg)" stroke-width="3" marker-end="url(#mb)"/>
+  <line x1="250" y1="170" x2="250" y2="30" stroke="var(--pos)" stroke-width="3" marker-end="url(#mr)"/>
+  <line x1="30" y1="170" x2="248" y2="32" stroke="var(--ink)" stroke-width="3" marker-end="url(#mk)"/>
+  <line x1="30" y1="170" x2="248" y2="102" stroke="var(--good)" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#mg)"/>
+  <path d="M80,170 A50,50 0 0 0 72,143" fill="none" stroke="var(--muted)"/><text x="84" y="160" style="font-size:13px">φ</text>
+  <text x="130" y="190" style="fill:var(--neg);font-weight:700">P (W)</text>
+  <text x="258" y="100" style="fill:var(--pos);font-weight:700">Q (var)</text>
+  <text x="110" y="88" style="font-weight:700">S (VA)</text>
+  <text x="130" y="158" style="fill:var(--good);font-size:12px">S after correction</text>
+</svg>
+<div>
+<p>Same definition as single-phase (slide 17):</p>
+\[ \text{PF}=\frac{P}{S}=\cos\varphi \]\[ S=\sqrt{P^2+Q^2},\qquad \tan\varphi=\frac QP \]
+<ul>
+<li><b>Resistive</b> load: PF = 1. <b>Pure L or C</b>: PF = 0.</li>
+<li><b>Lagging</b> = inductive (current lags voltage, Q &gt; 0). <b>Leading</b> = capacitive (Q &lt; 0). The number alone doesn't say which: always quote "0.8 lagging".</li>
+<li><b>Why care?</b> \(I_L=P/(\sqrt3V_{LL}\,\text{PF})\). For the same useful power, a low PF means bigger currents, bigger \(I^2R\) losses in lines and transformers, and bigger equipment. Unity PF is the target.</li>
+</ul>
+</div>
+</div>
+<p>Most real loads (motors, transformers) are inductive, so the usual fix is to add <b>capacitors</b>, which supply the vars locally instead of drawing them through the lines.</p>
+
+<!-- ================= PFC ================= -->
+<h2 id="pfc">9. Power-factor correction (single-phase first)</h2>
+<p>Put a capacitor in <b>parallel</b> with the load. It doesn't change the voltage across the load, so the load still takes the same P and Q. The capacitor only adds negative Q, so at the source:</p>
+<ol class="steps">
+<li>Original reactive power: \(Q_1=P\tan\varphi_1\). Target: \(Q_2=P\tan\varphi_2\) with \(\varphi_2=\cos^{-1}(\text{PF}_{\text{new}})\).
+<span class="why">P is unchanged (an ideal capacitor absorbs no real power), so only the vertical side of the triangle shrinks.</span></li>
+<li>The capacitor must supply the difference:
+\[ Q_C=Q_1-Q_2=P(\tan\varphi_1-\tan\varphi_2) \]
+For unity PF, \(\varphi_2=0\) and \(Q_C=Q_1\) (all of it).</li>
+<li>Capacitor size, with V the voltage across it:
+\[ |Q_C|=\frac{V^2}{X_C}=\omega CV^2\quad\Longrightarrow\quad C=\frac{Q_C}{\omega V^2}=\frac{Q_C}{2\pi fV^2} \]</li>
+</ol>
+<div class="trap"><b>Correcting to exactly 1 is rare in practice</b>: the last few vars need a lot of capacitance for little benefit (and risk over-correcting to leading). Tutorial 3-7 corrects to 0.9.</div>
+
+<!-- ================= BANKS ================= -->
+<h2 id="banks">10. Three-phase capacitor banks: delta or wye</h2>
+<div class="grid2">
+<svg viewBox="0 0 330 175" aria-label="delta capacitor bank: each capacitor between two lines, sees VLL. wye bank: each capacitor from a line to a star point, sees VLN">
+  <g stroke="var(--ink)" stroke-width="1.5" fill="none"><path d="M10,25 H140 M10,60 H100 M10,95 H140"/><path d="M180,25 H320 M180,60 H320 M180,95 H320"/></g>
+  <g style="font-size:11px"><text x="0" y="22">a</text><text x="0" y="57">b</text><text x="0" y="92">c</text><text x="170" y="22">a</text><text x="170" y="57">b</text><text x="170" y="92">c</text></g>
+  <g stroke="var(--accent)" stroke-width="2" fill="none"><path d="M40,25 V39 M40,46 V60 M80,60 V74 M80,81 V95 M130,25 V56 M130,63 V95"/></g>
+  <g stroke="var(--accent)" stroke-width="3"><line x1="30" y1="39.5" x2="50" y2="39.5"/><line x1="30" y1="45.5" x2="50" y2="45.5"/><line x1="70" y1="74.5" x2="90" y2="74.5"/><line x1="70" y1="80.5" x2="90" y2="80.5"/><line x1="120" y1="56.5" x2="140" y2="56.5"/><line x1="120" y1="62.5" x2="140" y2="62.5"/></g>
+  <g fill="var(--ink)"><circle cx="40" cy="25" r="3"/><circle cx="40" cy="60" r="3"/><circle cx="80" cy="60" r="3"/><circle cx="80" cy="95" r="3"/><circle cx="130" cy="25" r="3"/><circle cx="130" cy="95" r="3"/></g>
+  <g stroke="var(--good)" stroke-width="2" fill="none"><path d="M215,25 V112 M215,119 V140 M255,60 V112 M255,119 V140 M295,95 V112 M295,119 V140 M215,140 H295"/></g>
+  <g stroke="var(--good)" stroke-width="3"><line x1="205" y1="112.5" x2="225" y2="112.5"/><line x1="205" y1="118.5" x2="225" y2="118.5"/><line x1="245" y1="112.5" x2="265" y2="112.5"/><line x1="245" y1="118.5" x2="265" y2="118.5"/><line x1="285" y1="112.5" x2="305" y2="112.5"/><line x1="285" y1="118.5" x2="305" y2="118.5"/></g>
+  <g fill="var(--ink)"><circle cx="215" cy="25" r="3"/><circle cx="255" cy="60" r="3"/><circle cx="295" cy="95" r="3"/><circle cx="255" cy="140" r="3.5"/></g>
+  <text x="262" y="152" style="font-size:11px">star point</text>
+  <text x="75" y="130" text-anchor="middle" style="font-size:12px">delta: each C<tspan baseline-shift="sub" style="font-size:9px">Δ</tspan></text>
+  <text x="75" y="146" text-anchor="middle" style="font-size:12px">sees V<tspan baseline-shift="sub" style="font-size:9px">LL</tspan></text>
+  <text x="250" y="170" text-anchor="middle" style="font-size:12px">wye: each C<tspan baseline-shift="sub" style="font-size:9px">Y</tspan> sees V<tspan baseline-shift="sub" style="font-size:9px">LN</tspan></text>
+</svg>
+<div>
+<p>Find the total \(Q_C\) as above (using the three-phase P), then split it <b>equally</b> over the three capacitors: \(Q_{C,\text{branch}}=Q_C/3\). The only difference between the two banks is the voltage each capacitor sees (slides 19–20):</p>
+\[ \textbf{Delta: } X_{C,\Delta}=\frac{V_{LL}^2}{Q_{C,\text{branch}}} \]\[ \textbf{Wye: } X_{C,Y}=\frac{V_{LN}^2}{Q_{C,\text{branch}}} \]
+<p>then \(C=1/(\omega X_C)\).</p>
+</div>
+</div>
+<div class="big">Since \(V_{LN}^2=V_{LL}^2/3\), \(X_{C,Y}=X_{C,\Delta}/3\) (it's just \(Z_\Delta=3Z_Y\)), and because \(X_C=1/\omega C\):
+\[ C_Y=3\,C_\Delta \]
+A wye bank needs three times the capacitance, but each capacitor is rated for only \(1/\sqrt3\) of the voltage (slide 21). The <b>line current</b> into the bank is the same either way.</div>
+
+<!-- ================= DESIGNER ================= -->
+<h2 id="designer">Playground: power-factor correction designer</h2>
+<p class="small">Enter the (combined) load and the target power factor. Choose single-phase, or a three-phase bank in delta or wye.</p>
+<div class="btns">
+  <button data-d="t36">Tutorial 3-6</button>
+  <button data-d="t37">Tutorial 3-7</button>
+  <button data-d="t38d">Tutorial 3-8 (Δ bank)</button>
+  <button data-d="t38y">Tutorial 3-8 (Y bank)</button>
+</div>
+<div class="card">
+<div class="pg">
+  <label>System<select id="dzC"><option value="1">single-phase</option><option value="D" selected>3-φ, delta bank</option><option value="Y">3-φ, wye bank</option></select></label>
+  <label><span>V (V) <span class="small">(V<sub>LL</sub> if 3-φ)</span></span><input id="dzV" type="number" step="any" value="480"></label>
+  <label>f (Hz)<input id="dzF" type="number" step="any" value="50"></label>
+  <label>P (kW, total)<input id="dzP" type="number" step="any" value="23"></label>
+  <label>PF now (lagging)<input id="dzA" type="number" step="any" value="0.854"></label>
+  <label>PF target (lagging)<input id="dzB" type="number" step="any" value="1"></label>
+</div>
+<div class="grid2">
+<svg id="dzSvg" viewBox="0 0 300 210" aria-label="power triangle before and after correction"></svg>
+<div class="tbl"><table id="dzT"></table></div>
+</div>
+</div>
+
+<!-- ================= EXAMPLES ================= -->
+<h2 id="examples">11. Worked examples (lecture and revision lecture)</h2>
+<p class="small">Click to open. Switch the "Why" lines off with the pill in the menu once you're confident.</p>
+
+<details><summary>Slide 6 waveforms: phase power and total power of a resistive wye</summary>
+<p class="small">The plot shows 10 V rms phase voltages and 2 A rms currents (in phase).</p>
+<ol class="steps">
+<li>Per-phase average \(P=V_{LN}I=10\times2=20\ \text{W}\).
+<span class="why">Resistive, so cos φ = 1.</span></li>
+<li>Per-phase peak \(=2P=40\ \text{W}\); each phase's power swings between 0 and 40 W at 2f.
+<span class="why">\(p=P(1+\cos2\omega t)\) runs from 0 to 2P.</span></li>
+<li>Total \(p=3\times20=60\ \text{W}\), flat.
+<span class="why">The three ripples cancel.</span></li>
+</ol>
+<div class="ans">20 W per phase (peaks of 40 W), total constant 60 W</div>
+</details>
+
+<details><summary>Revision Example 1: Z = 30 + j40 Ω per phase on a 400 V supply, in wye and in delta</summary>
+<ol class="steps">
+<li>\(|Z|=\sqrt{30^2+40^2}=50\ \Omega\), \(\varphi=\tan^{-1}(40/30)=53.13^\circ\), PF = 30/50 = 0.6 lagging.
+<span class="why">The same impedance in either connection, so the pf is the same in both.</span></li>
+<li><b>Wye:</b> \(V_{ph}=400/\sqrt3=230.9\ \text{V}\), \(I_{ph}=I_L=230.9/50=4.62\ \text{A}\).
+<span class="why">Each impedance is line-to-neutral, and in series with its line.</span></li>
+<li>\(S=3\times230.9\times4.62=3.2\ \text{kVA}\), \(P=0.6S=1.92\ \text{kW}\), \(Q=0.8S=2.56\ \text{kvar}\).</li>
+<li><b>Delta:</b> \(V_{ph}=400\ \text{V}\), \(I_{ph}=400/50=8\ \text{A}\), \(I_L=\sqrt3\times8=13.86\ \text{A}\).
+<span class="why">Each impedance is line-to-line; the line current is √3 × the phase current.</span></li>
+<li>\(S=3\times400\times8=9.6\ \text{kVA}\), \(P=5.76\ \text{kW}\), \(Q=7.68\ \text{kvar}\).</li>
+</ol>
+<div class="ans">Wye: 4.62 A, 1.92 kW, 2.56 kvar. &nbsp; Delta: phase 8 A, line 13.86 A, 5.76 kW, 7.68 kvar (3× the wye). PF 0.6 lagging.</div>
+</details>
+
+<details><summary>Revision Example 2: 6 kW at PF 0.8 lagging on 400 V: line and phase currents</summary>
+<ol class="steps">
+<li>\(I_L=\dfrac{P}{\sqrt3V_{LL}\,\text{PF}}=\dfrac{6000}{\sqrt3\times400\times0.8}=10.83\ \text{A}\).
+<span class="why">This formula doesn't care about the connection: it only needs the total power and line quantities.</span></li>
+<li>If wye: phase current = line current = 10.83 A (and \(|Z_Y|=230.9/10.83=21.3\ \Omega\)).</li>
+<li>If delta: phase current \(=10.83/\sqrt3=6.25\ \text{A}\) (and \(|Z_\Delta|=400/6.25=64\ \Omega=3\times21.3\) ✓).</li>
+</ol>
+<div class="ans">I<sub>L</sub> = 10.83 A; phase current 10.83 A (Y) or 6.25 A (Δ)</div>
+</details>
+
+<!-- ================= TUTORIAL ================= -->
+<h2 id="tut">12. Tutorial solutions</h2>
+
+<div class="card">
+<h3 style="margin-top:0">Tutorial 3-6: Single-phase PF correction to unity</h3>
+<p class="small">An 880 VA, 220 V, 50 Hz load has a power factor of 0.8 lagging. (a) Draw the power triangle. (b) What parallel capacitance corrects the PF to unity?</p>
+<ol class="steps">
+<li><b>(a)</b> \(\cos\varphi=0.8\Rightarrow\sin\varphi=0.6\). \(P=S\cos\varphi=880\times0.8=704\ \text{W}\), \(Q=S\sin\varphi=880\times0.6=528\ \text{var}\) (lagging, so Q points up).
+<span class="why">\(\sin\varphi=\sqrt{1-0.8^2}=0.6\): a 3-4-5 triangle scaled by 176.</span></li>
+<li><b>(b)</b> Unity PF means the capacitor supplies all of it: \(|Q_C|=528\ \text{var}\).
+<span class="why">At unity PF, Q at the source must be zero.</span></li>
+<li>\(C=\dfrac{Q_C}{\omega V^2}=\dfrac{528}{2\pi\cdot50\cdot220^2}=34.72\ \mu\text{F}\).
+<span class="why">The capacitor is in parallel with the load, so it sees the full 220 V; its reactive power is \(V^2/X_C=\omega CV^2\).</span></li>
+</ol>
+<div class="ans">P = 704 W, Q = 528 var, S = 880 VA; C = 34.7 µF</div>
+<p class="small">Bonus: the source current falls from 880/220 = 4 A to 704/220 = 3.2 A.</p>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0">Tutorial 3-7: Two loads, correct to 0.9</h3>
+<p class="small">Two loads in parallel on an ideal 120 V source. Load 1: P<sub>1</sub> = 1.5 kW, PF 0.707 lagging. Load 2: S<sub>2</sub> = 0.9497∠18.43° kVA. (a) Combined complex power and PF. (b) Capacitance for PF 0.9.</p>
+<ol class="steps">
+<li>Load 1: \(\varphi_1=\cos^{-1}0.707=45^\circ\), so \(Q_1=P_1\tan45^\circ=1.5\ \text{kvar}\).
+<span class="why">At 45° P and Q are equal.</span></li>
+<li>Load 2: \(P_2=0.9497\cos18.43^\circ=0.901\ \text{kW}\), \(Q_2=0.9497\sin18.43^\circ=0.300\ \text{kvar}\).
+<span class="why">A complex power in polar form: magnitude S, angle φ. Positive angle → inductive.</span></li>
+<li><b>(a)</b> \(\mathbf S=(1.5+0.9)+j(1.5+0.3)=2.4+j1.8\ \text{kVA}=3\angle36.87^\circ\ \text{kVA}\); PF \(=\cos36.87^\circ=0.8\) lagging.
+<span class="why">Complex powers of parallel loads simply add (P adds, Q adds). Magnitudes S do <b>not</b> add.</span></li>
+<li><b>(b)</b> \(\varphi_2=\cos^{-1}0.9=25.84^\circ\). \(Q_C=P(\tan\varphi_1-\tan\varphi_2)=2400(0.75-0.484)=637.6\ \text{var}\).
+<span class="why">Not correcting to unity, so the capacitor only removes part of Q; P stays 2.4 kW.</span></li>
+<li>\(C=\dfrac{637.6}{2\pi\cdot50\cdot120^2}=141\ \mu\text{F}\).</li>
+</ol>
+<div class="ans">(a) S = 2.4 + j1.8 kVA, PF 0.8 lagging &nbsp; (b) C ≈ 141 µF</div>
+<p class="small"><span class="fix">Note</span> The question doesn't state the frequency; the official solution assumes 50 Hz. (At 60 Hz, the usual frequency for 120 V systems, it would be 117 µF.) Source current drops from 25 A to 22.2 A.</p>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0">Tutorial 3-8: Three-phase PF correction (480 V, 50 Hz)</h3>
+<p class="small">Two loads on an ideal 480 V, 50 Hz three-phase source. Load 1: P<sub>1</sub> = 15 kW, PF 0.6 lagging. Load 2: S<sub>2</sub> = 10 kVA, PF 0.8 leading. (1) Total PF and power triangle at the source. (2) |I|. (3) Delta capacitor bank for PF = 1. (4) Current in each capacitor. (5) Repeat 3–4 for a wye bank.</p>
+<ol class="steps">
+<li><b>(1)</b> Load 1: \(S_1=15/0.6=25\ \text{kVA}\), \(Q_1=+\sqrt{25^2-15^2}=+20\ \text{kvar}\) (lagging → +).
+<span class="why">\(S=P/\text{PF}\), then Pythagoras on the power triangle.</span></li>
+<li>Load 2: \(P_2=10\times0.8=8\ \text{kW}\), \(Q_2=-\sqrt{10^2-8^2}=-6\ \text{kvar}\) (leading → −).
+<span class="why">Leading = capacitive, so this load <i>supplies</i> 6 kvar.</span></li>
+<li>Source: \(P_s=23\ \text{kW}\), \(Q_s=+14\ \text{kvar}\), \(S_s=\sqrt{23^2+14^2}=26.93\ \text{kVA}\), PF \(=23/26.93=0.854\) lagging.
+<span class="why">Add P's and Q's (with signs), never S's. Q positive overall → lagging.</span></li>
+<li><b>(2)</b> \(I=\dfrac{S_s}{\sqrt3V_{LL}}=\dfrac{26\,930}{\sqrt3\times480}=32.4\ \text{A}\).
+<span class="why">480 V is the line-to-line rating; \(S=\sqrt3V_{LL}I_L\).</span></li>
+<li><b>(3)</b> For PF = 1 the bank supplies all 14 kvar: \(Q_{C,\text{branch}}=14/3=4.667\ \text{kvar}\). Delta: \(X_{C,\Delta}=\dfrac{V_{LL}^2}{Q_{C,\text{branch}}}=\dfrac{480^2}{4667}=49.4\ \Omega\), \(C_\Delta=\dfrac1{2\pi\cdot50\cdot49.4}=64.5\ \mu\text{F}\).
+<span class="why">Three identical capacitors share the vars equally; in delta each sees the full line voltage.</span></li>
+<li><b>(4)</b> \(I_{C,\Delta}=\dfrac{V_{LL}}{X_{C,\Delta}}=\dfrac{480}{49.4}=9.72\ \text{A}\); line current into the bank \(=\sqrt3\times9.72=16.8\ \text{A}\).
+<span class="why">Delta: line current = √3 × branch current. Check: \(\sqrt3\times480\times16.84=14\ \text{kvar}\) ✓.</span></li>
+<li><b>(5)</b> Wye: \(X_{C,Y}=\dfrac{V_{LN}^2}{Q_{C,\text{branch}}}=\dfrac{277.1^2}{4667}=16.5\ \Omega=X_{C,\Delta}/3\), \(C_Y=193\ \mu\text{F}=3C_\Delta\); \(I_{C,Y}=I_L=\dfrac{277.1}{16.46}=16.8\ \text{A}\).
+<span class="why">In a wye each capacitor sees \(V_{LN}\) and carries the line current, which must equal part 4's line current because the bank delivers the same 14 kvar.</span></li>
+</ol>
+<div class="ans">PF 0.854 lag, S = 26.9 kVA; I = 32.4 A; C<sub>Δ</sub> = 64.5 µF, I<sub>C</sub> = 9.72 A (line 16.8 A); C<sub>Y</sub> = 193 µF, I<sub>C</sub> = 16.8 A</div>
+<p class="small"><span class="fix">Key slips</span> The official solution writes \(S_s=\sqrt{S_s^2+P_s^2}\) (should be \(\sqrt{P_s^2+Q_s^2}\)) and labels Q<sub>2</sub> "negative because lagging" (should be leading). Its 9.74 A / 16.9 A come from rounding X<sub>C</sub> to 49.3 Ω. After correction the source current falls to 23 000/(√3·480) = 27.7 A.</p>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0">Tutorial 3-9: Two delta loads through a cable</h3>
+<p class="small">V = 1 kV (line), cable R<sub>c</sub> = 1 Ω per line, Z<sub>Δ1</sub> = 3 + j12 Ω, Z<sub>Δ2</sub> = 6 + j9 Ω. (1) Wye equivalents. (2) Current I using the single-phase equivalent.</p>
+<ol class="steps">
+<li><b>(1)</b> \(\mathbf Z_{Y1}=\mathbf Z_{\Delta1}/3=1+j4\ \Omega\), \(\mathbf Z_{Y2}=\mathbf Z_{\Delta2}/3=2+j3\ \Omega\).
+<span class="why">Balanced Δ→Y: divide by 3.</span></li>
+<li>Loads in parallel: \(\mathbf Z_p=\dfrac{(1+j4)(2+j3)}{3+j7}=\dfrac{-10+j11}{3+j7}=0.810+j1.776\ \Omega\).
+<span class="why">Both loads hang off the same lines after the cable, so in the per-phase circuit they are in parallel.</span></li>
+<li>Add the cable: \(\mathbf Z_{eq}=1+0.810+j1.776=1.810+j1.776=2.536\angle44.5^\circ\ \Omega\).
+<span class="why">The cable resistance is in series with each line, so it goes in series in the per-phase circuit (no division by 3: it is already a per-line element).</span></li>
+<li><b>(2)</b> \(\mathbf I=\dfrac{1000/\sqrt3}{\mathbf Z_{eq}}=\dfrac{577.4\angle0^\circ}{2.536\angle44.5^\circ}=227.7\angle{-}44.5^\circ=162.5-j159.4\ \text{A}\).
+<span class="why">The per-phase source is line-to-neutral: 1 kV / √3.</span></li>
+</ol>
+<div class="ans">Z<sub>Y1</sub> = 1 + j4 Ω, Z<sub>Y2</sub> = 2 + j3 Ω; I ≈ 228∠−44.5° A = 162.5 − j159.4 A</div>
+<p class="small"><span class="fix">Key slip</span> The official parallel-combination formula is written with the delta impedances (hand-annotated "should be wye"); its numbers use the wye values and are correct.</p>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0">Tutorial 3-10: Wye load through a cable, with a neutral</h3>
+<p class="small">V = √3·480 V (line), R<sub>c</sub> = 2 Ω, neutral R<sub>n</sub> = 10 Ω, Z<sub>L</sub> = 2 + j4 Ω (wye). Find the total power delivered to the load.</p>
+<ol class="steps">
+<li>The system is balanced, so \(\mathbf I_n=0\): no current, no voltage across \(R_n\). It drops out.
+<span class="why">R<sub>n</sub> = 10 Ω is a distractor. N and n are at the same potential whatever the neutral's resistance.</span></li>
+<li>Per phase: \(V_a=\sqrt3\cdot480/\sqrt3=480\ \text{V}\). \(\mathbf I_a=\dfrac{480}{R_c+\mathbf Z_L}=\dfrac{480}{4+j4}=84.85\angle{-}45^\circ\ \text{A}\).
+<span class="why">The source is given as line voltage √3·480, chosen so that the phase voltage is a tidy 480 V.</span></li>
+<li>\(P_a=R_L|I_a|^2=2\times84.85^2=14.4\ \text{kW}\); \(P_L=3P_a=43.2\ \text{kW}\).
+<span class="why">Only the load's resistance counts for power delivered <i>to the load</i>; the inductor absorbs no real power.</span></li>
+</ol>
+<div class="ans">P<sub>L</sub> = 43.2 kW (the neutral resistance doesn't matter)</div>
+<p class="small"><span class="fix">Key typo</span> The official solution writes \(3\times84.85^2\); it should be \(2\times84.85^2\) (R<sub>L</sub> = 2 Ω), which is what gives its 14.4 kW. Note the cable also burns 3 × 2 × 84.85² = 43.2 kW, so the source supplies 86.4 kW.</p>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0">Tutorial 3-11: Delta load through line impedances</h3>
+<p class="small">The load is supplied with line voltage 400 V. Z<sub>TL</sub> = 1 + j4 Ω, Z<sub>Δ</sub> = 30 + j60 Ω. Find the line currents, the phase currents and the line voltage at the generator end.</p>
+<ol class="steps">
+<li>Wye equivalent of the load: \(\mathbf Z_Y=(30+j60)/3=10+j20\ \Omega=22.36\angle63.43^\circ\).</li>
+<li>Take the load phase voltage as reference: \(\mathbf U_{A'N'}=400/\sqrt3\angle0^\circ=230.94\angle0^\circ\ \text{V}\).
+<span class="why">400 V is the line voltage <i>at the load</i>, so we start from the load end and work back to the generator.</span></li>
+<li>Line currents: \(\mathbf I_{LA}=\dfrac{230.94}{22.36\angle63.43^\circ}=10.33\angle{-}63.43^\circ\ \text{A}\); \(\mathbf I_{LB}=10.33\angle{-}183.43^\circ\), \(\mathbf I_{LC}=10.33\angle56.57^\circ\ \text{A}\).
+<span class="why">Phases b and c are copies rotated by −120° and +120°.</span></li>
+<li>Phase (delta) currents: \(\mathbf I_{PhA}=\dfrac{\mathbf I_{LA}}{\sqrt3}\angle30^\circ=5.96\angle{-}33.43^\circ\ \text{A}\); \(\mathbf I_{PhB}=5.96\angle{-}153.43^\circ\), \(\mathbf I_{PhC}=5.96\angle86.57^\circ\ \text{A}\).
+<span class="why">Delta phase currents are √3 smaller and lead the line currents by 30°. Check: \(\mathbf U_{A'B'}/\mathbf Z_\Delta=400\angle30^\circ/67.08\angle63.43^\circ=5.96\angle{-}33.43^\circ\) ✓.</span></li>
+<li>Generator phase voltage: \(\mathbf U_{AN}=\mathbf U_{A'N'}+\mathbf I_{LA}\mathbf Z_{TL}=230.94+(10.33\angle{-}63.43^\circ)(4.123\angle75.96^\circ)=230.94+42.58\angle12.53^\circ=272.7\angle1.94^\circ\ \text{V}\).
+<span class="why">KVL around one phase of the per-phase circuit: source = load voltage + line drop.</span></li>
+<li>Generator line voltage: \(U_{AB}=\sqrt3\times272.7=472.3\ \text{V}\) (at \(31.94^\circ\)).</li>
+</ol>
+<div class="ans">I<sub>L</sub> = 10.33 A (∠−63.4°, −183.4°, 56.6°); I<sub>Ph</sub> = 5.96 A (∠−33.4°, −153.4°, 86.6°); U<sub>AB</sub> ≈ 472 V</div>
+<p class="small"><span class="fix">Key typos</span> The official solution writes I<sub>LC</sub> with "−120" in place of +120, and computes I<sub>PhA</sub> from I<sub>LB</sub> instead of I<sub>LA</sub>; the values above are the corrected ones.</p>
+</div>
+
+<!-- ================= CHEAT ================= -->
+<h2 id="cheat">13. One-screen cheat sheet</h2>
+<div class="tbl"><table>
+<tr><th>What</th><th>Formula</th><th>Remember</th></tr>
+<tr><td>Total power (any balanced load)</td><td>\(P=\sqrt3V_{LL}I_L\cos\varphi=3V_{LN}I_L\cos\varphi\)</td><td>constant in time</td></tr>
+<tr><td>Reactive / apparent</td><td>\(Q=\sqrt3V_{LL}I_L\sin\varphi,\ S=\sqrt3V_{LL}I_L\)</td><td>\(\mathbf S=P+jQ\)</td></tr>
+<tr><td>Wye of R / X</td><td>\(P=V_{LL}^2/R_Y,\ Q=V_{LL}^2/X_Y\)</td><td>total, all 3 phases</td></tr>
+<tr><td>Delta of R / X</td><td>\(P=3V_{LL}^2/R_\Delta,\ Q=3V_{LL}^2/X_\Delta\)</td><td>\(R_\Delta=3R_Y\)</td></tr>
+<tr><td>Power factor</td><td>\(\text{PF}=P/S=\cos\varphi\)</td><td>lagging: L, Q&gt;0; leading: C, Q&lt;0</td></tr>
+<tr><td>Line current from P</td><td>\(I_L=P/(\sqrt3V_{LL}\,\text{PF})\)</td><td>low PF → high current</td></tr>
+<tr><td>Per-phase circuit</td><td>\(V_{LN}\angle0^\circ\), all loads as \(Z_Y=Z_\Delta/3\)</td><td>neutral = 0 V, P ×3</td></tr>
+<tr><td>Combine loads</td><td>\(P=\sum P_k,\ Q=\sum Q_k\)</td><td>never add S</td></tr>
+<tr><td>Capacitor Q needed</td><td>\(Q_C=P(\tan\varphi_1-\tan\varphi_2)\)</td><td>unity: \(Q_C=Q\)</td></tr>
+<tr><td>Single capacitor</td><td>\(C=Q_C/(\omega V^2)\)</td><td>V across the capacitor</td></tr>
+<tr><td>Delta bank</td><td>\(X_{C\Delta}=V_{LL}^2/(Q_C/3)\)</td><td>\(C=1/(\omega X_C)\)</td></tr>
+<tr><td>Wye bank</td><td>\(X_{CY}=V_{LN}^2/(Q_C/3)\)</td><td>\(C_Y=3C_\Delta\), same line current</td></tr>
+</table></div>
+
+</div>
+
+<script>
+// ---------- constant-power playground ----------
+(function(){
+  const $=id=>document.getElementById(id);
+  const V=$('cpV'),I=$('cpI'),Ph=$('cpP');
+  const f=(x)=>{const a=Math.abs(x);return a>=1000?(x/1000).toPrecision(3)+' k':x.toPrecision(3)+' '};
+  function draw(){
+    const v=+V.value||0,i=+I.value||0,phi=+Ph.value*Math.PI/180,VI=v*i;
+    const W=640,H=240,x0=40,x1=625,ym=150,N=300,span=4*Math.PI; // two supply cycles
+    const maxp=Math.max(3*VI*Math.abs(Math.cos(phi)),VI*(1+Math.abs(Math.cos(phi))),1e-9);
+    const sc=110/maxp;
+    let s=`<line x1="${x0}" y1="${ym}" x2="${x1}" y2="${ym}" stroke="var(--muted)" marker-end="url(#mk)"/><line x1="${x0}" y1="${H-5}" x2="${x0}" y2="10" stroke="var(--muted)" marker-end="url(#mk)"/>`;
+    const cols=['var(--pa)','var(--pb)','var(--pc)'],sh=[0,-2*Math.PI/3,2*Math.PI/3];
+    const tot=[];
+    sh.forEach((d,k)=>{let p='';for(let n=0;n<=N;n++){const wt=span*n/N;const pv=VI*(Math.cos(phi)-Math.cos(2*(wt+d)-phi));tot[n]=(tot[n]||0)+pv;
+      p+=(n?'L':'M')+(x0+(x1-x0-15)*n/N).toFixed(1)+','+(ym-pv*sc).toFixed(1)}s+=`<path d="${p}" fill="none" stroke="${cols[k]}" stroke-width="2"/>`});
+    let p='';tot.forEach((pv,n)=>p+=(n?'L':'M')+(x0+(x1-x0-15)*n/N).toFixed(1)+','+(ym-pv*sc).toFixed(1));
+    s+=`<path d="${p}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+    s+=`<text x="${x1-150}" y="${ym-3*VI*Math.cos(phi)*sc-8}" style="font-weight:700;font-size:13px">total = ${f(3*VI*Math.cos(phi))}W</text>`;
+    s+=`<text x="50" y="22" style="font-size:12px"><tspan style="fill:var(--pa);font-weight:700">pa</tspan>  <tspan style="fill:var(--pb);font-weight:700">pb</tspan>  <tspan style="fill:var(--pc);font-weight:700">pc</tspan>  (two supply cycles, ωt →)</text>`;
+    $('cpSvg').innerHTML=s;
+    $('cpT').innerHTML=`<tr><th>Per phase: average</th><th>Per phase: swings between</th><th>Total P (flat)</th><th>Total Q</th><th>PF</th></tr>
+      <tr><td>${f(VI*Math.cos(phi))}W</td><td>${f(VI*(Math.cos(phi)-1))}W … ${f(VI*(Math.cos(phi)+1))}W</td><td>${f(3*VI*Math.cos(phi))}W</td><td>${f(3*VI*Math.sin(phi))}var</td><td>${Math.cos(phi).toFixed(3)} ${phi>0?'lagging':phi<0?'leading':''}</td></tr>`;
+  }
+  [V,I,Ph].forEach(e=>e.addEventListener('input',draw));
+  document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{const a=b.dataset.cp.split(',');V.value=a[0];I.value=a[1];Ph.value=a[2];draw()});
+  draw();
+})();
+
+// ---------- PF correction designer ----------
+(function(){
+  const $=id=>document.getElementById(id),S3=Math.sqrt(3);
+  const ids=['dzC','dzV','dzF','dzP','dzA','dzB'],els=ids.map($);
+  const pre={t36:['1',220,50,0.704,0.8,1],t37:['1',120,50,2.4,0.8,0.9],t38d:['D',480,50,23,0.85407,1],t38y:['Y',480,50,23,0.85407,1]};
+  const g=(x,d=4)=>isFinite(x)?String(Number(x.toPrecision(d))):'–';
+  const k=x=>Math.abs(x)>=1000?g(x/1000)+' k':g(x)+' ';
+  function calc(){
+    const c=els[0].value,V=+els[1].value,fq=+els[2].value,P=1000*(+els[3].value),a=Math.min(1,+els[4].value),b=Math.min(1,+els[5].value);
+    const w=2*Math.PI*fq,t1=Math.acos(a),t2=Math.acos(b),Q1=P*Math.tan(t1),Q2=P*Math.tan(t2),Qc=Q1-Q2;
+    const S1=P/a,S2=P/b;
+    let rows='',I1,I2;
+    if(c==='1'){I1=S1/V;I2=S2/V;const C=Qc/(w*V*V);
+      rows=`<tr><td>Capacitor (sees ${g(V)} V)</td><td>X<sub>C</sub> = ${g(V*V/Qc)} Ω, <b>C = ${g(C*1e6)} µF</b></td></tr><tr><td>Capacitor current</td><td>${g(Qc/V)} A</td></tr>`;}
+    else{I1=S1/(S3*V);I2=S2/(S3*V);const Qb=Qc/3,Vc=c==='D'?V:V/S3,Xc=Vc*Vc/Qb,C=1/(w*Xc),Ic=Vc/Xc,ILc=c==='D'?Ic*S3:Ic;
+      const CD=1/(w*V*V/Qb);
+      rows=`<tr><td>Q per capacitor</td><td>${k(Qb)}var</td></tr>
+      <tr><td>Each capacitor sees</td><td>${g(Vc)} V (${c==='D'?'V<sub>LL</sub>':'V<sub>LN</sub>'})</td></tr>
+      <tr><td>X<sub>C</sub>, C per branch</td><td>${g(Xc)} Ω, <b>C = ${g(C*1e6)} µF</b> ${c==='Y'?`(= 3 × C<sub>Δ</sub> = 3 × ${g(CD*1e6)})`:''}</td></tr>
+      <tr><td>Capacitor current / line current into bank</td><td>${g(Ic)} A / ${g(ILc)} A</td></tr>`;}
+    $('dzT').innerHTML=`<tr><th>Quantity</th><th>Value</th></tr>
+      <tr><td>Q before → after</td><td>${k(Q1)}var → ${k(Q2)}var</td></tr>
+      <tr><td>S before → after</td><td>${k(S1)}VA → ${k(S2)}VA</td></tr>
+      <tr><td><b>Q<sub>C</sub> to supply (total)</b></td><td><b>${k(Qc)}var</b></td></tr>${rows}
+      <tr><td>Line current before → after</td><td>${g(I1)} A → ${g(I2)} A (${g(100*(1-I2/I1),3)}% less)</td></tr>`;
+    // triangle
+    const m=Math.max(P,Q1,1e-9),sc=Math.min(230/P,150/Math.max(Q1,1e-9)),x0=30,y0=180,xp=x0+P*sc;
+    $('dzSvg').innerHTML=`<line x1="${x0}" y1="${y0}" x2="${xp}" y2="${y0}" stroke="var(--neg)" stroke-width="3"/>
+      <line x1="${xp}" y1="${y0}" x2="${xp}" y2="${y0-Q1*sc}" stroke="var(--pos)" stroke-width="3"/>
+      <line x1="${x0}" y1="${y0}" x2="${xp}" y2="${y0-Q1*sc}" stroke="var(--ink)" stroke-width="3"/>
+      <line x1="${x0}" y1="${y0}" x2="${xp}" y2="${y0-Q2*sc}" stroke="var(--good)" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <line x1="${xp+8}" y1="${y0-Q2*sc}" x2="${xp+8}" y2="${y0-Q1*sc}" stroke="var(--accent)" stroke-width="2"/>
+      <text x="${(x0+xp)/2-10}" y="${y0+20}" style="fill:var(--neg);font-weight:700">P</text>
+      <text x="${xp-34}" y="${y0-Q1*sc/2+30}" style="fill:var(--pos);font-weight:700">Q₁</text>
+      <text x="${Math.min(xp+12,250)}" y="${y0-(Q1+Q2)*sc/2}" style="fill:var(--accent);font-weight:700">Q<tspan baseline-shift="sub" style="font-size:10px">C</tspan></text>
+      <text x="${(x0+xp)/2-30}" y="${y0-Q1*sc/2-8}" style="font-weight:700">S₁</text>
+      <text x="${(x0+xp)/2+10}" y="${y0-Q2*sc/2+(Q2>0?-4:-6)}" style="fill:var(--good);font-weight:700">S₂</text>`;
+  }
+  els.forEach(e=>e.addEventListener('input',calc));
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const p=pre[b.dataset.d];els.forEach((e,i)=>e.value=p[i]);calc()});
+  calc();
+})();
+</script>
+</body>
+</html>
